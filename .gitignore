@@ -1,0 +1,10 @@
+target/
+allure-results/
+allure-report/
+*.class
+*.iml
+.idea/
+.DS_Store
+.vscode/
+.allure/
+*.html

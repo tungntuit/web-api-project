@@ -1,0 +1,27 @@
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd">
+<suite name="Web + API Tests" verbose="1">
+
+    <listeners>
+        <listener class-name="test.listeners.AllureListener"/>
+        <listener class-name="test.listeners.RetryListener"/>
+    </listeners>
+
+    <test name="Web - Vietnamese">
+        <packages>
+            <package name="test.tests.web.vi"/>
+        </packages>
+    </test>
+
+    <test name="Web - English">
+        <packages>
+            <package name="test.tests.web.en"/>
+        </packages>
+    </test>
+
+    <test name="API">
+        <packages>
+            <package name="test.tests.api"/>
+        </packages>
+    </test>
+
+</suite>
