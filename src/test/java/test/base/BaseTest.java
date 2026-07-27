@@ -1,8 +1,12 @@
 package test.base;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.testng.annotations.*;
 import test.config.ConfigReader;
@@ -55,7 +59,14 @@ public class BaseTest {
     }
 
     protected void navigateTo(String url) {
-        DriverManager.getDriver().get(url);
+        WebDriver driver = DriverManager.getDriver();
+        driver.get(url);
+        new WebDriverWait(driver, Duration.ofSeconds(30))
+                .until(ExpectedConditions.presenceOfElementLocated(
+                        By.cssSelector("flt-semantics-placeholder")));
+        ((JavascriptExecutor) driver).executeScript(
+                "document.querySelector('flt-semantics-placeholder').click();"
+        );
     }
 
     protected void hardWait(int seconds) {

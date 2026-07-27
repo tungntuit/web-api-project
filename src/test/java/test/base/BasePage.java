@@ -8,6 +8,7 @@ import test.config.ConfigReader;
 import test.driver.DriverManager;
 import test.locale.Keyword;
 import test.locale.LocaleManager;
+import test.utils.AllureUtils;
 
 import java.time.Duration;
 
@@ -64,6 +65,13 @@ public class BasePage {
         driver.get(url);
     }
 
+    // Flutter web: bật semantics tree trước khi get locator
+    protected void enableFlutterSemantics() {
+        ((JavascriptExecutor) driver).executeScript(
+                "document.querySelector('flt-semantics-placeholder').click();"
+        );
+    }
+
     protected void waitForPageLoad() {
         wait.until(d -> ((JavascriptExecutor) d)
                 .executeScript("return document.readyState").equals("complete"));
@@ -85,6 +93,10 @@ public class BasePage {
 
     protected String getTitle() {
         return driver.getTitle();
+    }
+
+    protected void takeScreenshot(String name) {
+        AllureUtils.takeScreenshot(name);
     }
 
     // ── FluentWait — polling mỗi 500ms, bỏ qua NoSuchElement ────────────────────
@@ -113,7 +125,13 @@ public class BasePage {
     protected By byButton(Keyword keyword) {
         String text = LocaleManager.get(keyword);
         return By.xpath("//button[normalize-space(.)='" + text + "']" +
-                        " | //button//span[normalize-space(.)='" + text + "']");
+                        " | //button//span[normalize-space(.)='" + text + "']" +
+                        " | //flt-semantics[normalize-space(.)='" + text + "']");
+    }
+
+    protected By byInput(Keyword keyword) {
+        String text = LocaleManager.get(keyword);
+        return By.xpath("//input[@aria-label='" + text + "']");
     }
 
     protected By byText(Keyword keyword) {
