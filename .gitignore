@@ -1,10 +1,6 @@
 target/
-allure-results/
-allure-report/
+*.db
 *.class
-*.iml
 .idea/
+*.iml
 .DS_Store
-.vscode/
-.allure/
-*.html

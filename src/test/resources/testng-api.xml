@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<!--
+  Chạy 4 API tests (GET POST PUT DELETE)
+  Lệnh: mvn test -DsuiteFile=src/test/resources/testng-api.xml
+-->
+<suite name="API – GET POST PUT DELETE" verbose="1">
+
+    <test name="GET – Lấy dữ liệu">
+        <classes>
+            <class name="com.example.api.GetTest"/>
+        </classes>
+    </test>
+
+    <test name="POST – Tạo dữ liệu">
+        <classes>
+            <class name="com.example.api.PostTest"/>
+        </classes>
+    </test>
+
+    <test name="PUT – Cập nhật dữ liệu">
+        <classes>
+            <class name="com.example.api.PutTest"/>
+        </classes>
+    </test>
+
+    <test name="DELETE – Xoá dữ liệu">
+        <classes>
+            <class name="com.example.api.DeleteTest"/>
+        </classes>
+    </test>
+
+</suite>
