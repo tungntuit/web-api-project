@@ -1,6 +1,7 @@
 package com.example.base;
 
 import com.example.database.DatabaseHelper;
+import io.qameta.allure.Allure;
 import io.qameta.allure.Attachment;
 import io.qameta.allure.Step;
 import org.apache.logging.log4j.LogManager;
@@ -21,6 +22,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Optional;
 import org.testng.annotations.Parameters;
 
+import java.io.ByteArrayInputStream;
 import java.time.Duration;
 
 public class BaseWebTest {
@@ -67,7 +69,7 @@ public class BaseWebTest {
 
         if (!result.isSuccess()) {
             log.warn("Test THẤT BẠI: {} – đang chụp màn hình", result.getName());
-            screenshotOnFailure();
+            attachFailureScreenshot();
         }
 
         long duration = result.getEndMillis() - result.getStartMillis();
@@ -78,25 +80,21 @@ public class BaseWebTest {
         driverHolder.remove();
     }
 
-    // Chụp màn hình tại bước verify — gọi từ test với tên bước cụ thể
-    @Step("📸 Screenshot: {stepName}")
+    // Dùng Allure.addAttachment() trực tiếp → đáng tin cậy hơn @Attachment trên private method
+    @Step("Screenshot: {stepName}")
     public void screenshot(String stepName) {
+        byte[] png = ((TakesScreenshot) getDriver()).getScreenshotAs(OutputType.BYTES);
+        Allure.addAttachment(stepName, "image/png", new ByteArrayInputStream(png), ".png");
         log.info("Chụp màn hình: {}", stepName);
-        attachScreenshot(stepName);
-    }
-
-    @Attachment(value = "{stepName}", type = "image/png")
-    private byte[] attachScreenshot(String stepName) {
-        return ((TakesScreenshot) getDriver()).getScreenshotAs(OutputType.BYTES);
     }
 
     @Attachment(value = "Screenshot khi thất bại", type = "image/png")
-    private byte[] screenshotOnFailure() {
+    public byte[] attachFailureScreenshot() {
         return ((TakesScreenshot) getDriver()).getScreenshotAs(OutputType.BYTES);
     }
 
     // Logout từ bất kỳ trang nào sau khi đăng nhập
-    @Step("🚪 Đăng xuất / Logout")
+    @Step("Logout")
     public void logout() {
         WebDriverWait wait = new WebDriverWait(getDriver(), Duration.ofSeconds(10));
         wait.until(ExpectedConditions.elementToBeClickable(By.id("react-burger-menu-btn"))).click();
