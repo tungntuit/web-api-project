@@ -18,6 +18,7 @@ public class CommonLocator {
     public static final By MODAL_CONFIRM   = By.xpath("");
     public static final By MODAL_CANCEL    = By.xpath("");
     public static final By MODAL_CLOSE     = By.xpath("");
+    public static final By MODAL_OVERLAY   = By.xpath("");
 
     // ── Header ────────────────────────────────────────────────────────────────
     public static final By HEADER_LOGO     = By.xpath("");
