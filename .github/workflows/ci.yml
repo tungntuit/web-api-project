@@ -7,6 +7,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:   # Cho phép chạy thủ công từ GitHub UI
 
+permissions:
+  contents: write   # cần để deploy lên gh-pages branch
+
 jobs:
   test:
     name: Run Tests & Send Report
@@ -165,3 +168,13 @@ jobs:
               </div>
             </body>
             </html>
+
+      # ── 11. Deploy Allure Report lên GitHub Pages ─────────────────────────
+      - name: Deploy Allure Report to GitHub Pages
+        if: always()
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: target/site/allure-maven-plugin
+          publish_branch: gh-pages
+          destination_dir: allure-report
