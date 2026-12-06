@@ -1,0 +1,7 @@
+"Epic","Feature","Story","FAILED","BROKEN","PASSED","SKIPPED","UNKNOWN"
+"API Testing – JSONPlaceholder","DELETE – Xoá dữ liệu","DELETE /posts/1 – Xoá bài viết","0","0","1","0","0"
+"Web Automation – Swag Labs (saucedemo.com)","Luồng mua hàng / Shopping Flow","Người dùng đăng nhập và hoàn tất đơn hàng","0","0","2","0","0"
+"API Testing – JSONPlaceholder","PUT – Cập nhật dữ liệu","PUT /posts/1 – Cập nhật toàn bộ bài viết","0","0","1","0","0"
+"API Testing – JSONPlaceholder","GET – Lấy dữ liệu","GET /posts – Lấy toàn bộ danh sách bài viết","0","0","1","0","0"
+"API Testing – JSONPlaceholder","GET – Lấy dữ liệu","GET /posts/1 – Lấy 1 bài viết theo ID","0","0","1","0","0"
+"API Testing – JSONPlaceholder","POST – Tạo dữ liệu mới","POST /posts – Tạo bài viết mới","0","0","1","0","0"
