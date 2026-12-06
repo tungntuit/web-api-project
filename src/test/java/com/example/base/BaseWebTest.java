@@ -2,8 +2,10 @@ package com.example.base;
 
 import com.example.database.DatabaseHelper;
 import io.qameta.allure.Attachment;
+import io.qameta.allure.Step;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.openqa.selenium.By;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
@@ -11,11 +13,15 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Optional;
 import org.testng.annotations.Parameters;
+
+import java.time.Duration;
 
 public class BaseWebTest {
 
@@ -61,7 +67,7 @@ public class BaseWebTest {
 
         if (!result.isSuccess()) {
             log.warn("Test THẤT BẠI: {} – đang chụp màn hình", result.getName());
-            captureScreenshot();
+            screenshotOnFailure();
         }
 
         long duration = result.getEndMillis() - result.getStartMillis();
@@ -72,8 +78,30 @@ public class BaseWebTest {
         driverHolder.remove();
     }
 
-    @Attachment(value = "Screenshot khi thất bại", type = "image/png")
-    private byte[] captureScreenshot() {
+    // Chụp màn hình tại bước verify — gọi từ test với tên bước cụ thể
+    @Step("📸 Screenshot: {stepName}")
+    public void screenshot(String stepName) {
+        log.info("Chụp màn hình: {}", stepName);
+        attachScreenshot(stepName);
+    }
+
+    @Attachment(value = "{stepName}", type = "image/png")
+    private byte[] attachScreenshot(String stepName) {
         return ((TakesScreenshot) getDriver()).getScreenshotAs(OutputType.BYTES);
+    }
+
+    @Attachment(value = "Screenshot khi thất bại", type = "image/png")
+    private byte[] screenshotOnFailure() {
+        return ((TakesScreenshot) getDriver()).getScreenshotAs(OutputType.BYTES);
+    }
+
+    // Logout từ bất kỳ trang nào sau khi đăng nhập
+    @Step("🚪 Đăng xuất / Logout")
+    public void logout() {
+        WebDriverWait wait = new WebDriverWait(getDriver(), Duration.ofSeconds(10));
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("react-burger-menu-btn"))).click();
+        wait.until(ExpectedConditions.elementToBeClickable(By.id("logout_sidebar_link"))).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("login-button")));
+        log.info("Đã logout thành công");
     }
 }

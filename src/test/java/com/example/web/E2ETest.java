@@ -19,10 +19,6 @@ public class E2ETest extends BaseWebTest {
 
     private static final Logger log = LogManager.getLogger(E2ETest.class);
 
-    /**
-     * Happy case end-to-end: Đăng nhập → Thêm giỏ hàng → Thanh toán thành công
-     * Chạy song song trên Chrome và Edge (cấu hình trong testng-web.xml)
-     */
     @Test(retryAnalyzer = RetryAnalyzer.class)
     @Story("Người dùng đăng nhập và hoàn tất đơn hàng")
     @Description("""
@@ -40,7 +36,9 @@ public class E2ETest extends BaseWebTest {
             Bước 6 : Mở giỏ hàng → xác nhận có 1 sản phẩm
             Bước 7 : Nhấn Checkout → điền thông tin giao hàng → Continue
             Bước 8 : Nhấn Finish để hoàn tất đơn hàng
-            Kết quả : Hiển thị "Thank you for your order!"
+            Bước 9 : Xác nhận thông báo thành công
+            Bước 10: Logout khỏi hệ thống
+            Kết quả : Hiển thị "Thank you for your order!" → Logout thành công
 
             ═══════════════════════════════════════════
             [ENGLISH] Test Case Description
@@ -56,7 +54,9 @@ public class E2ETest extends BaseWebTest {
             Step 6 : Open cart → verify 1 item in cart
             Step 7 : Click Checkout → fill shipping info → Continue
             Step 8 : Click Finish to complete the order
-            Expected: Display "Thank you for your order!"
+            Step 9 : Verify success message is displayed
+            Step 10: Logout from the system
+            Expected: Display "Thank you for your order!" → Logout success
             """)
     @Severity(SeverityLevel.BLOCKER)
     @Link(name = "Swag Labs", url = "https://www.saucedemo.com")
@@ -69,38 +69,47 @@ public class E2ETest extends BaseWebTest {
         String username = ConfigReader.get("web.username");
         String password = ConfigReader.get("web.password");
 
-        // ── Bước 1 & 2: Đăng nhập / Login ──────────────────────────────────
+        // ── Bước 1 & 2: Đăng nhập ───────────────────────────────────────────
         InventoryPage inventoryPage = new LoginPage(getDriver())
                 .open(url)
                 .enterUsername(username)
                 .enterPassword(password)
                 .clickLogin();
 
-        // ── Bước 3: Xác nhận trang Products / Verify Products page ──────────
+        // ── Bước 3: Verify trang Products ───────────────────────────────────
         Assert.assertTrue(inventoryPage.isLoaded(),
                 "[FAIL] Trang Products không hiển thị sau khi đăng nhập");
+        screenshot("Đăng nhập thành công – Trang Products");
 
-        // ── Bước 4 & 5: Thêm giỏ hàng / Add to cart ────────────────────────
+        // ── Bước 4 & 5: Thêm giỏ hàng ───────────────────────────────────────
         inventoryPage.addBackpackToCart();
         Assert.assertEquals(inventoryPage.getCartBadgeText(), "1",
                 "[FAIL] Badge giỏ hàng phải là '1' sau khi thêm 1 sản phẩm");
+        screenshot("Thêm sản phẩm vào giỏ hàng thành công");
 
-        // ── Bước 6: Mở giỏ hàng / Open cart ────────────────────────────────
+        // ── Bước 6: Mở giỏ hàng ─────────────────────────────────────────────
         CartPage cartPage = inventoryPage.openCart();
         Assert.assertTrue(cartPage.isLoaded(),
                 "[FAIL] Trang Cart không hiển thị");
         Assert.assertEquals(cartPage.getItemCount(), 1,
                 "[FAIL] Giỏ hàng phải có đúng 1 sản phẩm");
+        screenshot("Giỏ hàng có 1 sản phẩm");
 
-        // ── Bước 7 & 8: Thanh toán / Checkout ───────────────────────────────
+        // ── Bước 7 & 8: Thanh toán ──────────────────────────────────────────
         CheckoutPage checkoutPage = cartPage.clickCheckout()
                 .fillShippingInfo("Nguyen", "Van A", "70000")
                 .clickContinue()
                 .clickFinish();
 
+        // ── Bước 9: Verify thành công ────────────────────────────────────────
         String successMsg = checkoutPage.getSuccessMessage();
         Assert.assertEquals(successMsg, "Thank you for your order!",
                 "[FAIL] Thông báo thành công không đúng. Actual: " + successMsg);
+        screenshot("Đặt hàng thành công – Thank you for your order!");
+
+        // ── Bước 10: Logout ──────────────────────────────────────────────────
+        logout();
+        screenshot("Logout thành công – Quay về trang đăng nhập");
 
         log.info("╔══════════════════════════════════════╗");
         log.info("║  THÀNH CÔNG ✓  Happy Case E2E        ║");
