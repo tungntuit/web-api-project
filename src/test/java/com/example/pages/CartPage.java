@@ -27,9 +27,10 @@ public class CartPage {
 
     @Step("Xác nhận trang Cart đã load")
     public boolean isLoaded() {
-        String title = wait.until(ExpectedConditions.visibilityOfElementLocated(cartTitle)).getText();
-        log.info("Cart title: {}", title);
-        return "Your Cart".equals(title);
+        // Dùng textToBePresentInElementLocated để chờ đúng text, tránh race condition
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(cartTitle, "Your Cart"));
+        log.info("Cart title: Your Cart – OK");
+        return true;
     }
 
     @Step("Nhấn Checkout")

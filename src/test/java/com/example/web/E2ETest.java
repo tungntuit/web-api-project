@@ -22,40 +22,19 @@ public class E2ETest extends BaseWebTest {
     @Test(retryAnalyzer = RetryAnalyzer.class)
     @Story("Người dùng đăng nhập và hoàn tất đơn hàng")
     @Description("""
-            ═══════════════════════════════════════════
-            [TIẾNG VIỆT] Mô tả kịch bản kiểm thử
-            ═══════════════════════════════════════════
-            Mục tiêu : Xác nhận luồng mua hàng cơ bản hoạt động đúng
-            Dữ liệu  : username = standard_user | password = secret_sauce
-
-            Bước 1 : Mở trình duyệt, truy cập https://www.saucedemo.com
-            Bước 2 : Nhập tên đăng nhập và mật khẩu hợp lệ → nhấn LOGIN
-            Bước 3 : Xác nhận trang "Products" hiển thị sau khi đăng nhập
-            Bước 4 : Thêm sản phẩm "Sauce Labs Backpack" vào giỏ hàng
-            Bước 5 : Xác nhận badge giỏ hàng hiển thị số "1"
-            Bước 6 : Mở giỏ hàng → xác nhận có 1 sản phẩm
-            Bước 7 : Nhấn Checkout → điền thông tin giao hàng → Continue
-            Bước 8 : Nhấn Finish để hoàn tất đơn hàng
-            Bước 9 : Xác nhận thông báo thành công
-            Bước 10: Logout khỏi hệ thống
-            Kết quả : Hiển thị "Thank you for your order!" → Logout thành công
-
-            ═══════════════════════════════════════════
-            [ENGLISH] Test Case Description
-            ═══════════════════════════════════════════
             Goal     : Verify the basic purchase flow works correctly
             Data     : username = standard_user | password = secret_sauce
 
-            Step 1 : Open browser, navigate to https://www.saucedemo.com
-            Step 2 : Enter valid credentials → click LOGIN
-            Step 3 : Verify "Products" page is displayed after login
-            Step 4 : Add "Sauce Labs Backpack" to cart
-            Step 5 : Verify cart badge shows "1"
-            Step 6 : Open cart → verify 1 item in cart
-            Step 7 : Click Checkout → fill shipping info → Continue
-            Step 8 : Click Finish to complete the order
-            Step 9 : Verify success message is displayed
-            Step 10: Logout from the system
+            Step 1  : Open browser, navigate to https://www.saucedemo.com
+            Step 2  : Enter valid credentials → click LOGIN
+            Step 3  : Verify "Products" page is displayed after login
+            Step 4  : Add "Sauce Labs Backpack" to cart
+            Step 5  : Verify cart badge shows "1"
+            Step 6  : Open cart → verify 1 item in cart
+            Step 7  : Click Checkout → fill shipping info → Continue
+            Step 8  : Click Finish to complete the order
+            Step 9  : Verify success message is displayed
+            Step 10 : Logout from the system
             Expected: Display "Thank you for your order!" → Logout success
             """)
     @Severity(SeverityLevel.BLOCKER)
