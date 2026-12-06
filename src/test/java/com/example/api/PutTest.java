@@ -3,6 +3,7 @@ package com.example.api;
 import com.example.config.ConfigReader;
 import com.example.database.DatabaseHelper;
 import io.qameta.allure.*;
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
@@ -16,7 +17,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
 @Epic("API Testing – JSONPlaceholder")
-@Feature("PUT – Cập nhật dữ liệu")
+@Feature("PUT")
 public class PutTest {
 
     private static final Logger log = LogManager.getLogger(PutTest.class);
@@ -24,18 +25,12 @@ public class PutTest {
     @BeforeClass
     public void setup() {
         RestAssured.baseURI = ConfigReader.get("api.base.url");
-        RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
     }
 
     @Test
-    @Story("PUT /posts/1 – Cập nhật toàn bộ bài viết")
+    @Story("PUT /posts/1 – Update existing post")
     @Description("""
-            [VI] Gửi PUT /posts/1 với body JSON đầy đủ → Kiểm tra:
-              - Status code = 200
-              - id = 1 (không đổi)
-              - title trong response = title mới vừa gửi
-
-            [EN] Send PUT /posts/1 with full JSON body → Verify:
+            Send PUT /posts/1 with full JSON body → Verify:
               - Status code = 200
               - id = 1 (unchanged)
               - title in response = updated title sent in request
@@ -48,26 +43,25 @@ public class PutTest {
         String body = """
                 {
                     "id": 1,
-                    "title": "Tiêu đề đã được cập nhật – Updated",
-                    "body": "Nội dung mới sau khi PUT",
+                    "title": "Updated title by Automation",
+                    "body": "Updated body content via PUT",
                     "userId": 1
                 }
                 """;
 
         Response res = given()
+                    .filter(new AllureRestAssured())   // capture request + response vào Allure
                     .contentType(ContentType.JSON)
                     .body(body)
-                    .log().body()
                 .when()
                     .put("/posts/1")
                 .then()
-                    .log().body()
                     .statusCode(200)
                     .body("id",    equalTo(1))
-                    .body("title", equalTo("Tiêu đề đã được cập nhật – Updated"))
+                    .body("title", equalTo("Updated title by Automation"))
                     .extract().response();
 
-        log.info("← Cập nhật thành công ID = {}", res.jsonPath().getInt("id"));
+        log.info("← Updated ID = {}", res.jsonPath().getInt("id"));
         DatabaseHelper.saveResult("PUT /posts/1", "PASS", System.currentTimeMillis() - start);
         Assert.assertEquals(res.statusCode(), 200);
     }

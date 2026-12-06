@@ -25,7 +25,7 @@ public class CartPage {
         this.wait   = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    @Step("Xác nhận trang Cart đã load")
+    @Step("Verify Cart page loaded")
     public boolean isLoaded() {
         // Chờ URL chứa "cart" trước, sau đó mới chờ title text
         wait.until(ExpectedConditions.urlContains("cart"));
@@ -34,7 +34,7 @@ public class CartPage {
         return true;
     }
 
-    @Step("Nhấn Checkout")
+    @Step("Click Checkout")
     public CheckoutPage clickCheckout() {
         wait.until(ExpectedConditions.elementToBeClickable(checkoutBtn)).click();
         log.info("Đã nhấn Checkout");

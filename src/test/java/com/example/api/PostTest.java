@@ -3,6 +3,7 @@ package com.example.api;
 import com.example.config.ConfigReader;
 import com.example.database.DatabaseHelper;
 import io.qameta.allure.*;
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
@@ -16,7 +17,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
 @Epic("API Testing – JSONPlaceholder")
-@Feature("POST – Tạo dữ liệu mới")
+@Feature("POST")
 public class PostTest {
 
     private static final Logger log = LogManager.getLogger(PostTest.class);
@@ -24,18 +25,12 @@ public class PostTest {
     @BeforeClass
     public void setup() {
         RestAssured.baseURI = ConfigReader.get("api.base.url");
-        RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
     }
 
     @Test
-    @Story("POST /posts – Tạo bài viết mới")
+    @Story("POST /posts – Create new post")
     @Description("""
-            [VI] Gửi POST /posts với body JSON → Kiểm tra:
-              - Status code = 201 (Created)
-              - Response trả về id mới (không null)
-              - title trong response khớp với request
-
-            [EN] Send POST /posts with JSON body → Verify:
+            Send POST /posts with JSON body → Verify:
               - Status code = 201 (Created)
               - Response contains a new id (not null)
               - title in response matches the request
@@ -47,28 +42,26 @@ public class PostTest {
 
         String body = """
                 {
-                    "title": "Bài viết tạo bởi Automation",
-                    "body": "Nội dung test – RestAssured + TestNG",
+                    "title": "Post created by Automation",
+                    "body": "Test content – RestAssured + TestNG",
                     "userId": 1
                 }
                 """;
 
         Response res = given()
+                    .filter(new AllureRestAssured())   // capture request + response vào Allure
                     .contentType(ContentType.JSON)
                     .body(body)
-                    .log().body()
                 .when()
                     .post("/posts")
                 .then()
-                    .log().body()
                     .statusCode(201)
                     .body("id",     notNullValue())
-                    .body("title",  equalTo("Bài viết tạo bởi Automation"))
+                    .body("title",  equalTo("Post created by Automation"))
                     .body("userId", equalTo(1))
                     .extract().response();
 
-        int newId = res.jsonPath().getInt("id");
-        log.info("← Tạo thành công ID = {}", newId);
+        log.info("← Created with ID = {}", res.jsonPath().getInt("id"));
         DatabaseHelper.saveResult("POST /posts", "PASS", System.currentTimeMillis() - start);
         Assert.assertEquals(res.statusCode(), 201);
     }

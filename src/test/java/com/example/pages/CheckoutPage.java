@@ -28,7 +28,7 @@ public class CheckoutPage {
         this.wait   = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    @Step("Điền thông tin giao hàng: {firstName} {lastName} | ZIP: {zip}")
+    @Step("Fill shipping info: {firstName} {lastName} | ZIP: {zip}")
     public CheckoutPage fillShippingInfo(String firstName, String lastName, String zip) {
         wait.until(ExpectedConditions.visibilityOfElementLocated(firstNameInput)).sendKeys(firstName);
         driver.findElement(lastNameInput).sendKeys(lastName);
@@ -37,20 +37,20 @@ public class CheckoutPage {
         return this;
     }
 
-    @Step("Nhấn Continue")
+    @Step("Click Continue")
     public CheckoutPage clickContinue() {
         driver.findElement(continueBtn).click();
         return this;
     }
 
-    @Step("Hoàn tất đặt hàng – nhấn Finish")
+    @Step("Click Finish to complete order")
     public CheckoutPage clickFinish() {
         wait.until(ExpectedConditions.elementToBeClickable(finishBtn)).click();
         log.info("Đã nhấn Finish");
         return this;
     }
 
-    @Step("Lấy thông báo đặt hàng thành công")
+    @Step("Get order success message")
     public String getSuccessMessage() {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(successHeader)).getText();
     }

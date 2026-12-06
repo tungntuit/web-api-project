@@ -3,6 +3,7 @@ package com.example.api;
 import com.example.config.ConfigReader;
 import com.example.database.DatabaseHelper;
 import io.qameta.allure.*;
+import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.response.Response;
 import org.apache.logging.log4j.LogManager;
@@ -14,7 +15,7 @@ import org.testng.annotations.Test;
 import static io.restassured.RestAssured.given;
 
 @Epic("API Testing – JSONPlaceholder")
-@Feature("DELETE – Xoá dữ liệu")
+@Feature("DELETE")
 public class DeleteTest {
 
     private static final Logger log = LogManager.getLogger(DeleteTest.class);
@@ -22,17 +23,12 @@ public class DeleteTest {
     @BeforeClass
     public void setup() {
         RestAssured.baseURI = ConfigReader.get("api.base.url");
-        RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
     }
 
     @Test
-    @Story("DELETE /posts/1 – Xoá bài viết")
+    @Story("DELETE /posts/1 – Delete post by ID")
     @Description("""
-            [VI] Gửi DELETE /posts/1 → Kiểm tra:
-              - Status code = 200 (xoá thành công)
-              - Response body rỗng hoặc {}
-
-            [EN] Send DELETE /posts/1 → Verify:
+            Send DELETE /posts/1 → Verify:
               - Status code = 200 (deleted successfully)
               - Response body is empty or {}
             """)
@@ -42,15 +38,14 @@ public class DeleteTest {
         long start = System.currentTimeMillis();
 
         Response res = given()
-                    .log().uri()
+                    .filter(new AllureRestAssured())   // capture request + response vào Allure
                 .when()
                     .delete("/posts/1")
                 .then()
-                    .log().status()
                     .statusCode(200)
                     .extract().response();
 
-        log.info("← Xoá thành công! Status = {}", res.statusCode());
+        log.info("← Deleted successfully! Status = {}", res.statusCode());
         DatabaseHelper.saveResult("DELETE /posts/1", "PASS", System.currentTimeMillis() - start);
         Assert.assertEquals(res.statusCode(), 200);
     }

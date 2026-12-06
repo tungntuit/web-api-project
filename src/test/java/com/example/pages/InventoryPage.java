@@ -26,21 +26,21 @@ public class InventoryPage {
         this.wait   = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    @Step("Xác nhận trang Products đã load")
+    @Step("Verify Products page loaded")
     public boolean isLoaded() {
         String title = wait.until(ExpectedConditions.visibilityOfElementLocated(pageTitle)).getText();
         log.info("Page title: {}", title);
         return "Products".equals(title);
     }
 
-    @Step("Thêm 'Sauce Labs Backpack' vào giỏ hàng")
+    @Step("Add 'Sauce Labs Backpack' to cart")
     public InventoryPage addBackpackToCart() {
         wait.until(ExpectedConditions.elementToBeClickable(addBackpack)).click();
         log.info("Đã thêm Backpack vào giỏ hàng");
         return this;
     }
 
-    @Step("Mở giỏ hàng")
+    @Step("Open cart")
     public CartPage openCart() {
         wait.until(ExpectedConditions.elementToBeClickable(cartLink)).click();
         log.info("Đã mở giỏ hàng");

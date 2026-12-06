@@ -26,7 +26,7 @@ public class LoginPage {
         this.wait   = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    @Step("Mở trang Swag Labs: {url}")
+    @Step("Open Swag Labs: {url}")
     public LoginPage open(String url) {
         driver.get(url);
         wait.until(ExpectedConditions.visibilityOfElementLocated(usernameInput));
@@ -34,21 +34,21 @@ public class LoginPage {
         return this;
     }
 
-    @Step("Nhập tên đăng nhập: {username}")
+    @Step("Enter username: {username}")
     public LoginPage enterUsername(String username) {
         wait.until(ExpectedConditions.elementToBeClickable(usernameInput)).clear();
         driver.findElement(usernameInput).sendKeys(username);
         return this;
     }
 
-    @Step("Nhập mật khẩu")
+    @Step("Enter password")
     public LoginPage enterPassword(String password) {
         driver.findElement(passwordInput).clear();
         driver.findElement(passwordInput).sendKeys(password);
         return this;
     }
 
-    @Step("Nhấn nút LOGIN")
+    @Step("Click LOGIN button")
     public InventoryPage clickLogin() {
         driver.findElement(loginButton).click();
         log.info("Đã nhấn Login");

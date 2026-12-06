@@ -58,13 +58,13 @@ public class E2ETest extends BaseWebTest {
         // ── Bước 3: Verify trang Products ───────────────────────────────────
         Assert.assertTrue(inventoryPage.isLoaded(),
                 "[FAIL] Trang Products không hiển thị sau khi đăng nhập");
-        screenshot("Đăng nhập thành công – Trang Products");
+        screenshot("Login successful - Products page loaded");
 
         // ── Bước 4 & 5: Thêm giỏ hàng ───────────────────────────────────────
         inventoryPage.addBackpackToCart();
         Assert.assertEquals(inventoryPage.getCartBadgeText(), "1",
                 "[FAIL] Badge giỏ hàng phải là '1' sau khi thêm 1 sản phẩm");
-        screenshot("Thêm sản phẩm vào giỏ hàng thành công");
+        screenshot("Item added to cart - badge shows 1");
 
         // ── Bước 6: Mở giỏ hàng ─────────────────────────────────────────────
         CartPage cartPage = inventoryPage.openCart();
@@ -72,7 +72,7 @@ public class E2ETest extends BaseWebTest {
                 "[FAIL] Trang Cart không hiển thị");
         Assert.assertEquals(cartPage.getItemCount(), 1,
                 "[FAIL] Giỏ hàng phải có đúng 1 sản phẩm");
-        screenshot("Giỏ hàng có 1 sản phẩm");
+        screenshot("Cart has 1 item");
 
         // ── Bước 7 & 8: Thanh toán ──────────────────────────────────────────
         CheckoutPage checkoutPage = cartPage.clickCheckout()
@@ -84,11 +84,11 @@ public class E2ETest extends BaseWebTest {
         String successMsg = checkoutPage.getSuccessMessage();
         Assert.assertEquals(successMsg, "Thank you for your order!",
                 "[FAIL] Thông báo thành công không đúng. Actual: " + successMsg);
-        screenshot("Đặt hàng thành công – Thank you for your order!");
+        screenshot("Order placed successfully - Thank you for your order!");
 
         // ── Bước 10: Logout ──────────────────────────────────────────────────
         logout();
-        screenshot("Logout thành công – Quay về trang đăng nhập");
+        screenshot("Logged out - Back to login page");
 
         log.info("╔══════════════════════════════════════╗");
         log.info("║  THÀNH CÔNG ✓  Happy Case E2E        ║");
