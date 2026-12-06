@@ -1,13 +1,5 @@
 "Status","Start Time","Stop Time","Duration in ms","Parent Suite","Suite","Sub Suite","Test Class","Test Method","Name","Description"
-"passed","Sun Dec 06 07:55:17 UTC 2026","Sun Dec 06 07:55:17 UTC 2026","150","Full Suite – Web + API","API – DELETE","com.example.api.DeleteTest","com.example.api.DeleteTest","testDeletePost","testDeletePost","[VI] Gửi DELETE /posts/1 → Kiểm tra:
-  - Status code = 200 (xoá thành công)
-  - Response body rỗng hoặc {}
-
-[EN] Send DELETE /posts/1 → Verify:
-  - Status code = 200 (deleted successfully)
-  - Response body is empty or {}
-"
-"passed","Sun Dec 06 07:55:16 UTC 2026","Sun Dec 06 07:55:18 UTC 2026","2168","Full Suite – Web + API","Chrome – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","═══════════════════════════════════════════
+"failed","Sun Dec 06 08:07:35 UTC 2026","Sun Dec 06 08:07:35 UTC 2026","688","Full Suite – Web + API","Chrome – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","═══════════════════════════════════════════
 [TIẾNG VIỆT] Mô tả kịch bản kiểm thử
 ═══════════════════════════════════════════
 Mục tiêu : Xác nhận luồng mua hàng cơ bản hoạt động đúng
@@ -21,7 +13,9 @@ Bước 5 : Xác nhận badge giỏ hàng hiển thị số ""1""
 Bước 6 : Mở giỏ hàng → xác nhận có 1 sản phẩm
 Bước 7 : Nhấn Checkout → điền thông tin giao hàng → Continue
 Bước 8 : Nhấn Finish để hoàn tất đơn hàng
-Kết quả : Hiển thị ""Thank you for your order!""
+Bước 9 : Xác nhận thông báo thành công
+Bước 10: Logout khỏi hệ thống
+Kết quả : Hiển thị ""Thank you for your order!"" → Logout thành công
 
 ═══════════════════════════════════════════
 [ENGLISH] Test Case Description
@@ -37,9 +31,11 @@ Step 5 : Verify cart badge shows ""1""
 Step 6 : Open cart → verify 1 item in cart
 Step 7 : Click Checkout → fill shipping info → Continue
 Step 8 : Click Finish to complete the order
-Expected: Display ""Thank you for your order!""
+Step 9 : Verify success message is displayed
+Step 10: Logout from the system
+Expected: Display ""Thank you for your order!"" → Logout success
 "
-"passed","Sun Dec 06 07:55:17 UTC 2026","Sun Dec 06 07:55:17 UTC 2026","257","Full Suite – Web + API","API – PUT","com.example.api.PutTest","com.example.api.PutTest","testUpdatePost","testUpdatePost","[VI] Gửi PUT /posts/1 với body JSON đầy đủ → Kiểm tra:
+"passed","Sun Dec 06 08:07:27 UTC 2026","Sun Dec 06 08:07:27 UTC 2026","170","Full Suite – Web + API","API – PUT","com.example.api.PutTest","com.example.api.PutTest","testUpdatePost","testUpdatePost","[VI] Gửi PUT /posts/1 với body JSON đầy đủ → Kiểm tra:
   - Status code = 200
   - id = 1 (không đổi)
   - title trong response = title mới vừa gửi
@@ -49,7 +45,7 @@ Expected: Display ""Thank you for your order!""
   - id = 1 (unchanged)
   - title in response = updated title sent in request
 "
-"passed","Sun Dec 06 07:55:13 UTC 2026","Sun Dec 06 07:55:16 UTC 2026","3382","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetAllPosts","testGetAllPosts","[VI] Gửi GET /posts → Kiểm tra:
+"passed","Sun Dec 06 08:07:24 UTC 2026","Sun Dec 06 08:07:26 UTC 2026","2334","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetAllPosts","testGetAllPosts","[VI] Gửi GET /posts → Kiểm tra:
   - Status code = 200
   - Danh sách có nhiều hơn 0 phần tử
 
@@ -57,7 +53,17 @@ Expected: Display ""Thank you for your order!""
   - Status code = 200
   - List has more than 0 items
 "
-"passed","Sun Dec 06 07:55:16 UTC 2026","Sun Dec 06 07:55:18 UTC 2026","2075","Full Suite – Web + API","Edge – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","═══════════════════════════════════════════
+"passed","Sun Dec 06 08:07:26 UTC 2026","Sun Dec 06 08:07:27 UTC 2026","160","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetPostById","testGetPostById","[VI] Gửi GET /posts/1 → Kiểm tra:
+  - Status code = 200
+  - id = 1
+  - userId, title, body không rỗng
+
+[EN] Send GET /posts/1 → Verify:
+  - Status code = 200
+  - id = 1
+  - userId, title, body are not empty
+"
+"passed","Sun Dec 06 08:07:27 UTC 2026","Sun Dec 06 08:07:29 UTC 2026","1967","Full Suite – Web + API","Edge – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","═══════════════════════════════════════════
 [TIẾNG VIỆT] Mô tả kịch bản kiểm thử
 ═══════════════════════════════════════════
 Mục tiêu : Xác nhận luồng mua hàng cơ bản hoạt động đúng
@@ -71,7 +77,9 @@ Bước 5 : Xác nhận badge giỏ hàng hiển thị số ""1""
 Bước 6 : Mở giỏ hàng → xác nhận có 1 sản phẩm
 Bước 7 : Nhấn Checkout → điền thông tin giao hàng → Continue
 Bước 8 : Nhấn Finish để hoàn tất đơn hàng
-Kết quả : Hiển thị ""Thank you for your order!""
+Bước 9 : Xác nhận thông báo thành công
+Bước 10: Logout khỏi hệ thống
+Kết quả : Hiển thị ""Thank you for your order!"" → Logout thành công
 
 ═══════════════════════════════════════════
 [ENGLISH] Test Case Description
@@ -87,19 +95,11 @@ Step 5 : Verify cart badge shows ""1""
 Step 6 : Open cart → verify 1 item in cart
 Step 7 : Click Checkout → fill shipping info → Continue
 Step 8 : Click Finish to complete the order
-Expected: Display ""Thank you for your order!""
+Step 9 : Verify success message is displayed
+Step 10: Logout from the system
+Expected: Display ""Thank you for your order!"" → Logout success
 "
-"passed","Sun Dec 06 07:55:16 UTC 2026","Sun Dec 06 07:55:17 UTC 2026","292","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetPostById","testGetPostById","[VI] Gửi GET /posts/1 → Kiểm tra:
-  - Status code = 200
-  - id = 1
-  - userId, title, body không rỗng
-
-[EN] Send GET /posts/1 → Verify:
-  - Status code = 200
-  - id = 1
-  - userId, title, body are not empty
-"
-"passed","Sun Dec 06 07:55:17 UTC 2026","Sun Dec 06 07:55:17 UTC 2026","318","Full Suite – Web + API","API – POST","com.example.api.PostTest","com.example.api.PostTest","testCreatePost","testCreatePost","[VI] Gửi POST /posts với body JSON → Kiểm tra:
+"passed","Sun Dec 06 08:07:27 UTC 2026","Sun Dec 06 08:07:27 UTC 2026","153","Full Suite – Web + API","API – POST","com.example.api.PostTest","com.example.api.PostTest","testCreatePost","testCreatePost","[VI] Gửi POST /posts với body JSON → Kiểm tra:
   - Status code = 201 (Created)
   - Response trả về id mới (không null)
   - title trong response khớp với request
@@ -108,4 +108,12 @@ Expected: Display ""Thank you for your order!""
   - Status code = 201 (Created)
   - Response contains a new id (not null)
   - title in response matches the request
+"
+"passed","Sun Dec 06 08:07:27 UTC 2026","Sun Dec 06 08:07:27 UTC 2026","93","Full Suite – Web + API","API – DELETE","com.example.api.DeleteTest","com.example.api.DeleteTest","testDeletePost","testDeletePost","[VI] Gửi DELETE /posts/1 → Kiểm tra:
+  - Status code = 200 (xoá thành công)
+  - Response body rỗng hoặc {}
+
+[EN] Send DELETE /posts/1 → Verify:
+  - Status code = 200 (deleted successfully)
+  - Response body is empty or {}
 "
