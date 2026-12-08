@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Automation test chạy như thế nào</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  :root {
+    --ink: #1f2937; --muted: #6b7280; --line: #d1d5db; --soft: #f3f4f6;
+    --blue: #2563eb;   --blue-bg: #eff6ff;
+    --violet: #7c3aed; --violet-bg: #f5f3ff;
+    --teal: #0f766e;   --teal-bg: #f0fdfa;
+    --orange: #c2410c; --orange-bg: #fff7ed;
+    --green: #15803d;  --green-bg: #f0fdf4;
+    --slate: #475569;  --slate-bg: #f8fafc;
+    --amber: #b45309;  --amber-bg: #fffbeb;
+    --red: #b91c1c;    --red-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 9.6pt; line-height: 1.38; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.92em; }
+  code { background: var(--soft); border-radius: 3px; padding: 0 3px; }
+
+  .page { width: 297mm; height: 210mm; padding: 11mm 14mm 9mm; position: relative; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; }
+  .page:last-child { page-break-after: auto; }
+  .kicker { font-size: 8pt; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  h1 { font-size: 21pt; line-height: 1.15; margin-top: 1mm; }
+  h2 { font-size: 16pt; line-height: 1.2; margin-top: 1mm; }
+  .lead { font-size: 10.5pt; color: #374151; margin-top: 1.5mm; max-width: 235mm; }
+  h3 { font-size: 10.5pt; margin-bottom: 1.2mm; }
+  .footer { position: absolute; left: 14mm; right: 14mm; bottom: 5mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 1.5mm; }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.4pt; }
+
+  /* generic box */
+  .box { border: 1.4px solid var(--c, var(--slate)); background: var(--bg, var(--slate-bg)); border-radius: 7px; padding: 2.4mm 2.8mm; }
+  .box .t { font-weight: 700; color: var(--c, var(--slate)); font-size: 10pt; }
+  .box .s { font-size: 8.4pt; color: #374151; margin-top: .6mm; }
+  .blue   { --c: var(--blue);   --bg: var(--blue-bg); }
+  .violet { --c: var(--violet); --bg: var(--violet-bg); }
+  .teal   { --c: var(--teal);   --bg: var(--teal-bg); }
+  .orange { --c: var(--orange); --bg: var(--orange-bg); }
+  .green  { --c: var(--green);  --bg: var(--green-bg); }
+  .slate  { --c: var(--slate);  --bg: var(--slate-bg); }
+  .amber  { --c: var(--amber);  --bg: var(--amber-bg); }
+  .red    { --c: var(--red);    --bg: var(--red-bg); }
+  .dashed { border-style: dashed; }
+
+  .arrow { display: flex; align-items: center; justify-content: center; color: #9ca3af; flex: 0 0 auto; }
+  .arrow svg { display: block; }
+
+  .chip { display: inline-block; font-family: Consolas, monospace; font-size: 7.8pt; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 0 1.3mm; margin: .4mm .6mm 0 0; color: #374151; }
+  .term { background: #111827; color: #e5e7eb; font-family: Consolas, monospace; font-size: 7.4pt; border-radius: 4px; padding: 1mm 1.8mm; margin-top: 1mm; white-space: pre; overflow: hidden; line-height: 1.35; }
+  .term .ok { color: #86efac; } .term .dim { color: #9ca3af; }
+  .note { border-left: 3px solid var(--c, var(--amber)); background: var(--bg, var(--amber-bg)); padding: 1.6mm 2.6mm; border-radius: 0 5px 5px 0; font-size: 8.6pt; }
+  .num { flex: 0 0 auto; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--c, var(--slate)); color: #fff; font-weight: 700; font-size: 9pt; display: flex; align-items: center; justify-content: center; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.5pt; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 7.8pt; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1.4px solid var(--line); padding: 1mm 1.6mm; }
+  td { border-bottom: 1px solid #e5e7eb; padding: 1.1mm 1.6mm; vertical-align: top; }
+
+  /* ---------- page 1 ---------- */
+  .overview { display: flex; align-items: stretch; gap: 0; margin-top: 9mm; min-height: 66mm; }
+  .overview > .box { width: 33mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .overview .arrow { width: 7mm; }
+  .fork { border: 1.4px dashed #9ca3af; border-radius: 9px; padding: 2mm; display: flex; flex-direction: column; gap: 2mm; width: 82mm; }
+  .fork .lane { display: flex; align-items: stretch; }
+  .fork .lane .box { flex: 1; text-align: center; }
+  .fork .lane .arrow { width: 6mm; }
+  .fork .cap { font-size: 7.6pt; color: var(--muted); text-align: center; margin-bottom: -.5mm; }
+  .icon { font-size: 15pt; line-height: 1; margin-bottom: 1mm; }
+  .cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm; margin-top: 10mm; }
+  .card { border-top: 3px solid var(--c); padding-top: 1.8mm; }
+  .card .t { font-weight: 700; color: var(--c); font-size: 9.8pt; }
+  .card .s { font-size: 8.4pt; margin-top: .8mm; }
+  .card .like { font-size: 8pt; color: var(--muted); margin-top: 1.2mm; font-style: italic; }
+  .toc { margin-top: auto; margin-bottom: 7mm; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2.5mm; }
+  .toc div { border: 1px solid var(--line); border-radius: 6px; padding: 1.8mm 2.4mm; font-size: 8.4pt; }
+  .toc b { display: block; font-size: 7.6pt; color: var(--muted); font-weight: 600; }
+
+  /* ---------- structure page ---------- */
+  .struct { display: grid; grid-template-columns: 1.32fr 1fr; gap: 7mm; margin-top: 3.5mm; }
+  .tree { font-size: 8.2pt; }
+  .tr { display: grid; grid-template-columns: 70mm 1fr; align-items: baseline; padding: .5mm 0; border-bottom: 1px solid #f1f2f4; }
+  .tr .n { font-family: Consolas, monospace; font-size: 7.9pt; white-space: nowrap; }
+  .tr .n .g { color: #b6bcc6; }
+  .tr .dsc { color: #374151; font-size: 8.1pt; }
+  .tr.hd { background: var(--bg); border-left: 3px solid var(--c); padding-left: 1.6mm; margin-top: 1.4mm; border-bottom: 0; border-radius: 0 4px 4px 0; }
+  .tr.hd .n { font-weight: 700; color: var(--c); }
+  .tr.hd .dsc { font-weight: 600; }
+  .l1 { padding-left: 3.5mm; } .l2 { padding-left: 7mm; }
+  .gen { border: 1.4px dashed #9ca3af; border-radius: 7px; padding: 2mm 2.6mm; margin-top: 3mm; }
+  .gen .t { font-weight: 700; font-size: 9.6pt; }
+  .gen table td { padding: .3mm 1.2mm; border-bottom: 1px solid #f1f2f4; font-size: 8pt; }
+  .gen table td:first-child { font-family: Consolas, monospace; font-size: 7.6pt; white-space: nowrap; }
+
+  /* ---------- page 2 ---------- */
+  .steps { display: grid; grid-template-columns: 1fr 1fr; column-gap: 7mm; margin-top: 4mm; }
+  .phase { font-size: 8pt; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--c); margin-bottom: 1.4mm; display: flex; align-items: center; gap: 2mm; }
+  .phase::after { content: ""; flex: 1; height: 1.4px; background: var(--c); opacity: .35; }
+  .step { display: flex; gap: 2.6mm; padding: 1.5mm 0; border-bottom: 1px solid #eef0f3; }
+  .step:last-child { border-bottom: 0; }
+  .step .body { flex: 1; min-width: 0; }
+  .step .ttl { font-weight: 700; font-size: 9.8pt; }
+  .step .ttl .when { font-weight: 600; font-size: 7.6pt; color: var(--muted); margin-left: 1.5mm; }
+  .step .d { font-size: 8.4pt; color: #374151; }
+  .lanes { display: grid; grid-template-columns: 22mm 1fr; row-gap: .8mm; margin-top: 1.2mm; font-size: 7.6pt; }
+  .lanes .ln { color: var(--muted); font-family: Consolas, monospace; align-self: center; }
+  .lanes .bar { display: flex; gap: .8mm; }
+  .lanes .seg { border-radius: 3px; padding: .3mm 1.2mm; color: #fff; white-space: nowrap; }
+
+  /* ---------- page 3 ---------- */
+  .life { display: grid; grid-template-columns: 1fr 8mm 1.25fr 8mm 1fr; align-items: stretch; margin-top: 5mm; }
+  .life .box ul { margin: 1mm 0 0 3.6mm; font-size: 8.3pt; }
+  .life .box li { margin-bottom: .5mm; }
+  .tag { display: inline-block; font-family: Consolas, monospace; font-size: 7.6pt; color: var(--c); background: #fff; border: 1px solid var(--c); border-radius: 3px; padding: 0 1mm; margin-left: 1mm; vertical-align: 1px; }
+  .retry { margin: 1.6mm 0 0; display: flex; align-items: center; gap: 2mm; font-size: 8.4pt; color: var(--red); }
+  .pages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.4mm; margin-top: 2mm; }
+  .pg { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+  .pg .hd { background: var(--orange); color: #fff; font-weight: 700; font-size: 8.6pt; padding: 1mm 2mm; }
+  .pg .hd span { font-weight: 400; font-family: Consolas, monospace; font-size: 7.4pt; opacity: .9; display: block; }
+  .pg ol { list-style: none; padding: 1.4mm 2mm; font-size: 8.1pt; flex: 1; }
+  .pg li { margin-bottom: .9mm; padding-left: 4mm; position: relative; }
+  .pg li::before { content: attr(data-n); position: absolute; left: 0; font-weight: 700; color: var(--orange); }
+  .pg li.check { color: var(--green); }
+  .pg li.check::before { content: "✓"; color: var(--green); }
+  .pg li.shot::after { content: " 📷"; }
+  .layers { display: grid; grid-template-columns: 1fr 6mm 1fr 6mm 1fr 6mm 1fr; align-items: stretch; margin-top: 2mm; }
+  .layers .box { padding: 2mm 2.4mm; }
+  .layers .ex { font-family: Consolas, monospace; font-size: 7.4pt; background: #fff; border: 1px solid var(--line); border-radius: 3px; padding: .6mm 1.2mm; margin-top: 1mm; word-break: break-all; }
+
+  /* ---------- page 4 ---------- */
+  .seq { display: grid; grid-template-columns: 1fr 70mm; gap: 8mm; margin-top: 4mm; flex: 1; }
+  .seqd { position: relative; }
+  .seq-row { display: grid; grid-template-columns: 70mm 1fr 64mm; align-items: center; }
+  .actor { text-align: center; }
+  .msg { display: grid; grid-template-columns: 70mm 1fr 64mm; align-items: center; margin-top: 2mm; }
+  .json.resp { font-size: 7.1pt; }
+  .msg .lbl { font-size: 8.4pt; }
+  .gw { display: flex; gap: 2mm; align-items: flex-start; }
+  .gw .k { font-family: Consolas, monospace; font-weight: 700; font-size: 8.6pt; color: var(--c); width: 11mm; flex: 0 0 auto; }
+  .json { font-family: Consolas, monospace; font-size: 7.6pt; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 1mm 1.6mm; white-space: pre; line-height: 1.35; margin-top: .8mm; }
+  .wire { position: relative; height: 9mm; }
+  .wire .l { position: absolute; left: 0; right: 0; top: 50%; border-top: 1.6px solid var(--c); }
+  .wire .h { position: absolute; top: calc(50% - 1.6mm); width: 0; height: 0; border-top: 1.6mm solid transparent; border-bottom: 1.6mm solid transparent; }
+  .wire.r .h { right: -.4mm; border-left: 2.4mm solid var(--c); }
+  .wire.l2 .h { left: -.4mm; border-right: 2.4mm solid var(--c); }
+  .wire .cap { position: absolute; left: 0; right: 0; bottom: 56%; text-align: center; font-family: Consolas, monospace; font-size: 8pt; font-weight: 700; color: var(--c); }
+  .checks { list-style: none; font-size: 8.4pt; margin-top: .6mm; }
+  .checks li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+
+  /* ---------- page 5 ---------- */
+  .ci { display: grid; grid-template-columns: 38mm 7mm 1fr 7mm 44mm; align-items: stretch; margin-top: 5mm; }
+  .trig { display: flex; flex-direction: column; gap: 2mm; justify-content: center; }
+  .runner { border: 1.4px dashed #9ca3af; border-radius: 9px; padding: 2.4mm; }
+  .runner .cap { font-size: 8pt; color: var(--muted); margin-bottom: 1.6mm; }
+  .stages { display: grid; grid-template-columns: 1fr 5mm 1fr 5mm 1fr 5mm 1fr; align-items: stretch; }
+  .stage ol { margin: 1mm 0 0 3.6mm; font-size: 8.1pt; }
+  .stage li { margin-bottom: .4mm; }
+  .outs { display: flex; flex-direction: column; gap: 2mm; justify-content: center; }
+
+  /* ---------- page 6 ---------- */
+  .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8mm; margin-top: 4mm; }
+  .flow { display: flex; flex-direction: column; align-items: stretch; }
+  .flow .down { height: 5mm; }
+  .err { display: grid; grid-template-columns: 50mm 1fr; gap: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-top: 1.2mm; }
+  .err > div { padding: 1.3mm 2mm; border-bottom: 1px solid #e5e7eb; font-size: 8.3pt; }
+  .err > div:nth-last-child(-n+2) { border-bottom: 0; }
+  .err .sym { font-family: Consolas, monospace; font-size: 7.8pt; background: var(--soft); font-weight: 600; }
+  .err .sym small { display: block; font-family: "Segoe UI", sans-serif; font-weight: 400; color: var(--muted); font-size: 7.6pt; }
+</style>
+</head>
+<body>
+
+<!-- SVG arrow defs (inline per use for print reliability) -->
+
+<!-- ======================= PAGE 1 ======================= -->
+<section class="page">
+  <div class="kicker">Web + API Automation Test · Tài liệu cho tester manual</div>
+  <h1>Automation test chạy như thế nào?</h1>
+  <p class="lead">Từ lúc gõ <code>mvn clean test</code> tới lúc có báo cáo. Trang này cho cái nhìn tổng quan, các trang sau đi vào chi tiết từng phần.</p>
+
+  <div class="overview">
+    <div class="box blue"><div class="icon">⌨️</div><div class="t">Bạn</div><div class="s">gõ lệnh<br><code>mvn clean test</code></div></div>
+    <div class="arrow"><svg width="22" height="12"><path d="M0 6h17" stroke="#9ca3af" stroke-width="2"/><path d="M15 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="box violet"><div class="icon">📦</div><div class="t">Maven</div><div class="s">chuẩn bị:<br>tải thư viện, biên dịch code</div></div>
+    <div class="arrow"><svg width="22" height="12"><path d="M0 6h17" stroke="#9ca3af" stroke-width="2"/><path d="M15 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="box teal"><div class="icon">▶️</div><div class="t">TestNG</div><div class="s">đọc danh sách test,<br>chạy 3 luồng song song</div></div>
+    <div class="arrow"><svg width="22" height="12"><path d="M0 6h17" stroke="#9ca3af" stroke-width="2"/><path d="M15 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="fork">
+      <div class="cap">2 test web</div>
+      <div class="lane">
+        <div class="box orange"><div class="t">Selenium</div><div class="s">điều khiển Chrome và Edge</div></div>
+        <div class="arrow"><svg width="16" height="12"><path d="M0 6h11" stroke="#9ca3af" stroke-width="2"/><path d="M9 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+        <div class="box orange"><div class="t">saucedemo.com</div><div class="s">trang web bán hàng demo</div></div>
+      </div>
+      <div class="cap">5 test API</div>
+      <div class="lane">
+        <div class="box green"><div class="t">REST Assured</div><div class="s">gửi request, kiểm tra response</div></div>
+        <div class="arrow"><svg width="16" height="12"><path d="M0 6h11" stroke="#9ca3af" stroke-width="2"/><path d="M9 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+        <div class="box green"><div class="t">JSONPlaceholder</div><div class="s">API demo công khai</div></div>
+      </div>
+    </div>
+    <div class="arrow"><svg width="22" height="12"><path d="M0 6h17" stroke="#9ca3af" stroke-width="2"/><path d="M15 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="box slate"><div class="icon">🗂️</div><div class="t">Kết quả</div><div class="s">terminal: <b>BUILD SUCCESS</b><br>file kết quả cho Allure<br>file <code>test-results.db</code></div></div>
+    <div class="arrow"><svg width="22" height="12"><path d="M0 6h17" stroke="#9ca3af" stroke-width="2"/><path d="M15 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="box slate dashed"><div class="icon">📊</div><div class="t">Allure report</div><div class="s">lệnh riêng:<br><code>mvn allure:serve</code></div></div>
+  </div>
+
+  <div class="cards">
+    <div class="card" style="--c:var(--violet)"><div class="t">Maven</div><div class="s">Tải các thư viện cần dùng, biên dịch code Java, rồi gọi TestNG chạy test. Cấu hình nằm trong <code>pom.xml</code>.</div><div class="like">Giống người dựng môi trường test trước khi bắt đầu.</div></div>
+    <div class="card" style="--c:var(--teal)"><div class="t">TestNG</div><div class="s">Đọc file suite <code>testng-all.xml</code> để biết chạy test nào, chạy song song ra sao, rồi đếm pass/fail.</div><div class="like">Giống một test run trong tool quản lý test case.</div></div>
+    <div class="card" style="--c:var(--orange)"><div class="t">Selenium</div><div class="s">Mở trình duyệt, gõ chữ, bấm nút, đọc nội dung trên trang, chụp màn hình.</div><div class="like">Giống tay và mắt của bạn khi test giao diện.</div></div>
+    <div class="card" style="--c:var(--green)"><div class="t">REST Assured</div><div class="s">Gửi request GET, POST, PUT, DELETE và tự kiểm tra status code, body trả về.</div><div class="like">Giống Postman, nhưng tự so kết quả với mong đợi.</div></div>
+    <div class="card" style="--c:var(--slate)"><div class="t">Kết quả</div><div class="s">Mỗi test chạy xong ghi lại các bước, ảnh chụp, request/response vào <code>target/allure-results</code>.</div><div class="like">Giống cột Actual Result và bằng chứng đính kèm.</div></div>
+    <div class="card" style="--c:var(--slate)"><div class="t">Allure</div><div class="s">Gom kết quả thành báo cáo HTML: biểu đồ, từng bước, ảnh, request/response.</div><div class="like">Giống test report gửi cho team.</div></div>
+  </div>
+
+  <div class="toc">
+    <div><b>Trang 2</b>Cấu trúc project: file nào nằm đâu</div>
+    <div><b>Trang 3</b>Gõ lệnh xong, máy làm gì? 10 bước</div>
+    <div><b>Trang 4</b>Bên trong một test web</div>
+    <div><b>Trang 5</b>Bên trong một test API</div>
+    <div><b>Trang 6</b>CI: test tự chạy trên GitHub</div>
+    <div><b>Trang 7</b>Test fail thì xem ở đâu, sửa ở đâu</div>
+  </div>
+  <div class="footer"><span>github.com/tungntuit/web-api-project</span><span>1 / 7</span></div>
+</section>
+
+<!-- ======================= STRUCTURE PAGE ======================= -->
+<section class="page">
+  <div class="kicker">Bản đồ project</div>
+  <h2>Cấu trúc project: file nào nằm đâu, làm gì?</h2>
+  <p class="lead">Mở project ra sẽ thấy nhiều thư mục, nhưng chỉ cần nhớ 3 vùng: <b>code test</b> (<code>src/test/java</code>), <b>file cấu hình và dữ liệu</b> (<code>src/test/resources</code>), và <b>những thứ máy tự tạo ra</b> khi chạy (<code>target/</code>).</p>
+
+  <div class="struct">
+    <div class="tree">
+      <div class="tr hd slate"><div class="n">web-api-project/</div><div class="dsc">Thư mục gốc. Gõ lệnh <code>mvn</code> ở đây</div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>pom.xml</div><div class="dsc">Cấu hình Maven: Java 17, thư viện, suite mặc định</div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>README.md</div><div class="dsc">Hướng dẫn chi tiết: cài đặt, chạy, viết test mới</div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>docs/</div><div class="dsc">Tài liệu này (file PDF và bản gốc HTML)</div></div>
+      <div class="tr"><div class="n l1"><span class="g">└─ </span>.github/workflows/ci.yml</div><div class="dsc">Các bước CI chạy trên GitHub (trang 6)</div></div>
+
+      <div class="tr hd violet"><div class="n">src/main/java/com/example/</div><div class="dsc">Code tiện ích dùng chung</div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>config/ConfigReader.java</div><div class="dsc">Đọc <code>config.properties</code> (ưu tiên giá trị <code>-D...</code>)</div></div>
+      <div class="tr"><div class="n l1"><span class="g">└─ </span>database/DatabaseHelper.java</div><div class="dsc">Ghi tên test, PASS/FAIL, thời gian chạy vào <code>test-results.db</code></div></div>
+
+      <div class="tr hd orange"><div class="n">src/test/java/com/example/</div><div class="dsc">★ Bộ demo: CI đang chạy bộ này</div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>base/</div><div class="dsc">Phần nền mọi test web đều dùng</div></div>
+      <div class="tr"><div class="n l2"><span class="g">├─ </span>BaseWebTest.java</div><div class="dsc">Mở và đóng trình duyệt, chụp màn hình, logout</div></div>
+      <div class="tr"><div class="n l2"><span class="g">├─ </span>EdgeDriverResolver.java</div><div class="dsc">Tự tải <code>msedgedriver</code> cho Edge</div></div>
+      <div class="tr"><div class="n l2"><span class="g">└─ </span>RetryAnalyzer.java</div><div class="dsc">Test web fail thì tự chạy lại 1 lần</div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>pages/</div><div class="dsc">Page Object: <b>mỗi màn hình một file</b>, chứa locator và thao tác</div></div>
+      <div class="tr"><div class="n l2"><span class="g">└─ </span>4 file *Page.java</div><div class="dsc"><code>LoginPage</code>, <code>InventoryPage</code>, <code>CartPage</code>, <code>CheckoutPage</code></div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>web/E2ETest.java</div><div class="dsc">Kịch bản test web: luồng mua hàng (trang 4)</div></div>
+      <div class="tr"><div class="n l1"><span class="g">└─ </span>api/Get, Post, Put, DeleteTest</div><div class="dsc">Test API, mỗi method HTTP một file (trang 5)</div></div>
+
+      <div class="tr hd amber"><div class="n">src/test/java/test/</div><div class="dsc">Bộ khung dự án thật. Chưa chạy được ngay</div></div>
+
+      <div class="tr hd teal"><div class="n">src/test/resources/</div><div class="dsc">File cấu hình và dữ liệu, không phải code</div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>config.properties</div><div class="dsc">URL trang web, URL API, tài khoản demo</div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>testng-all.xml</div><div class="dsc">Suite mặc định: 2 test web + 4 nhóm API, chạy 3 luồng</div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>testng-web.xml, testng-api.xml</div><div class="dsc">Chỉ chạy web, hoặc chỉ chạy API</div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>log4j2.xml</div><div class="dsc">Định dạng log trên terminal, và ghi thêm ra file log</div></div>
+      <div class="tr"><div class="n l1"><span class="g">├─ </span>allure.properties</div><div class="dsc">Nơi lưu kết quả cho Allure</div></div>
+      <div class="tr"><div class="n l1"><span class="g">└─ </span>config/, suites/, ...</div><div class="dsc">Các thư mục dùng cho bộ khung <code>test.*</code></div></div>
+
+      <div class="small muted" style="margin-top:2mm">Trong Java, đường dẫn thư mục chính là tên package: thư mục <code>com/example/pages</code> tương ứng dòng <code>package com.example.pages;</code> ở đầu mỗi file.</div>
+    </div>
+
+    <div>
+      <h3>Các file gọi nhau thế nào?</h3>
+      <svg viewBox="0 0 420 350" width="88%" style="font-family:'Segoe UI',Arial,sans-serif;display:block;margin:0 auto">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9ca3af"/></marker></defs>
+        <g stroke="#9ca3af" stroke-width="1.6" fill="none" marker-end="url(#ah)">
+          <line x1="195" y1="46" x2="128" y2="94"/>
+          <line x1="255" y1="46" x2="320" y2="94"/>
+          <line x1="80" y1="138" x2="60" y2="194"/>
+          <line x1="140" y1="138" x2="178" y2="194"/>
+          <line x1="198" y1="130" x2="292" y2="194"/>
+          <line x1="335" y1="138" x2="335" y2="194"/>
+          <line x1="59" y1="240" x2="59" y2="298"/>
+          <line x1="100" y1="240" x2="168" y2="298"/>
+          <line x1="335" y1="240" x2="335" y2="298"/>
+        </g>
+        <g font-size="9" fill="#6b7280" stroke="#fff" stroke-width="3" paint-order="stroke">
+          <text x="150" y="68" text-anchor="end">chạy</text>
+          <text x="300" y="68">chạy</text>
+          <text x="64" y="170" text-anchor="end">kế thừa</text>
+          <text x="166" y="166">dùng</text>
+          <text x="238" y="152">lấy URL, tài khoản</text>
+          <text x="341" y="171">lấy URL API</text>
+          <text x="65" y="273">khi chạy Edge</text>
+          <text x="142" y="264">ghi kết quả</text>
+          <text x="341" y="273">đọc</text>
+        </g>
+        <g font-size="11.5" font-weight="700" text-anchor="middle">
+          <rect x="150" y="4" width="150" height="42" rx="7" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+          <text x="225" y="22" fill="#0f766e">testng-all.xml</text>
+          <rect x="40" y="96" width="160" height="42" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.4"/>
+          <text x="120" y="114" fill="#c2410c">web/E2ETest.java</text>
+          <rect x="240" y="96" width="170" height="42" rx="7" fill="#f0fdf4" stroke="#15803d" stroke-width="1.4"/>
+          <text x="325" y="114" fill="#15803d">api/*Test.java</text>
+          <rect x="0" y="196" width="118" height="44" rx="7" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+          <text x="59" y="214" fill="#475569">BaseWebTest</text>
+          <rect x="126" y="196" width="118" height="44" rx="7" fill="#fff7ed" stroke="#c2410c" stroke-width="1.4"/>
+          <text x="185" y="214" fill="#c2410c">pages/*Page</text>
+          <rect x="260" y="196" width="150" height="44" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+          <text x="335" y="214" fill="#7c3aed">ConfigReader</text>
+          <rect x="0" y="300" width="118" height="44" rx="7" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+          <text x="59" y="318" fill="#475569">EdgeDriverResolver</text>
+          <rect x="126" y="300" width="128" height="44" rx="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+          <text x="190" y="318" fill="#7c3aed">DatabaseHelper</text>
+          <rect x="260" y="300" width="150" height="44" rx="7" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+          <text x="335" y="318" fill="#0f766e">config.properties</text>
+        </g>
+        <g font-size="9.5" fill="#374151" text-anchor="middle">
+          <text x="225" y="37">chọn test nào chạy</text>
+          <text x="120" y="129">kịch bản test web</text>
+          <text x="325" y="129">4 class test API</text>
+          <text x="59" y="231">mở, đóng trình duyệt</text>
+          <text x="185" y="231">4 màn hình</text>
+          <text x="335" y="231">đọc file cấu hình</text>
+          <text x="59" y="335">tải driver cho Edge</text>
+          <text x="190" y="335">ghi test-results.db</text>
+          <text x="335" y="335">URL, tài khoản demo</text>
+        </g>
+      </svg>
+      <div class="small" style="margin-top:1mm"><b>Đọc sơ đồ:</b> <code>E2ETest</code> kế thừa <code>BaseWebTest</code> nên không phải tự viết code mở trình duyệt. Nó chỉ gọi các Page để thao tác. Test API cũng ghi kết quả qua <code>DatabaseHelper</code>, nhưng chỉ ghi khi pass.</div>
+
+      <div class="gen">
+        <div class="t">Máy tự tạo ra khi chạy</div>
+        <div class="small muted" style="margin-bottom:.8mm">Không sửa, không commit (đã có trong <code>.gitignore</code>). Xóa đi cũng được, lần chạy sau tự tạo lại.</div>
+        <table>
+          <tr><td>target/classes, test-classes</td><td>Code đã biên dịch</td></tr>
+          <tr><td>target/allure-results/</td><td>Kết quả thô cho Allure</td></tr>
+          <tr><td>target/site/allure-maven-plugin/</td><td>Báo cáo HTML (sau <code>mvn allure:report</code>)</td></tr>
+          <tr><td>target/surefire-reports/</td><td>Kết quả dạng TestNG</td></tr>
+          <tr><td>target/logs/test-run.log</td><td>Log của lần chạy gần nhất</td></tr>
+          <tr><td>test-results.db</td><td>Lịch sử kết quả (SQLite)</td></tr>
+          <tr><td>.allure/</td><td>Bản Allure tự tải về để dựng báo cáo</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Automation test chạy như thế nào?</span><span>2 / 7</span></div>
+</section>
+
+<!-- ======================= PAGE 2 ======================= -->
+<section class="page">
+  <div class="kicker">Bước theo bước</div>
+  <h2>Gõ <code>mvn clean test</code> xong, máy làm gì?</h2>
+  <p class="lead">Toàn bộ mất khoảng <b>20 giây</b> (lần chạy đầu tiên mất vài phút vì phải tải thư viện). Mỗi bước có kèm dòng chữ bạn sẽ thấy trên terminal, để đối chiếu xem lệnh đang chạy tới đâu.</p>
+
+  <div class="steps">
+    <div>
+      <div class="phase" style="--c:var(--violet)">Maven chuẩn bị</div>
+
+      <div class="step"><div class="num" style="--c:var(--violet)">1</div><div class="body">
+        <div class="ttl">Đọc cấu hình</div>
+        <div class="d">Đọc <code>pom.xml</code>: dùng Java 17, cần những thư viện nào, chạy file suite nào (mặc định <code>testng-all.xml</code>).</div>
+        <div class="term">[INFO] Scanning for projects...</div>
+      </div></div>
+
+      <div class="step"><div class="num" style="--c:var(--violet)">2</div><div class="body">
+        <div class="ttl">Dọn dẹp <span class="when">nhờ chữ clean</span></div>
+        <div class="d">Xóa thư mục <code>target/</code>: code biên dịch cũ, kết quả cũ, báo cáo cũ. Nhờ vậy báo cáo không lẫn kết quả lần trước.</div>
+        <div class="term">[INFO] --- maven-clean-plugin:2.5:clean (default-clean) ---</div>
+      </div></div>
+
+      <div class="step"><div class="num" style="--c:var(--violet)">3</div><div class="body">
+        <div class="ttl">Tải thư viện <span class="when">chỉ lần đầu</span></div>
+        <div class="d">Tải Selenium, TestNG, REST Assured, Allure... về <code>%USERPROFILE%\.m2</code>. Những lần sau dùng lại, không tải nữa.</div>
+        <div class="term">[INFO] Downloading from central: https://repo.maven.apache.org/...</div>
+      </div></div>
+
+      <div class="step"><div class="num" style="--c:var(--violet)">4</div><div class="body">
+        <div class="ttl">Biên dịch code</div>
+        <div class="d">Dịch code Java sang dạng máy chạy được, chép file cấu hình (<code>config.properties</code>, các file suite) vào <code>target/</code>. Biên dịch <b>cả bộ khung <code>test.*</code></b>: một lỗi cú pháp ở bất kỳ file nào cũng làm cả lệnh dừng với <code>COMPILATION ERROR</code>.</div>
+        <div class="term">[INFO] Copying 11 resources
+[INFO] Compiling 51 source files to ...\target\test-classes</div>
+      </div></div>
+
+      <div class="step"><div class="num" style="--c:var(--violet)">5</div><div class="body">
+        <div class="ttl">Khởi động Surefire</div>
+        <div class="d">Surefire là phần của Maven chuyên chạy test. Nó mở một chương trình Java mới, gắn thêm bộ ghi bước cho Allure, truyền tùy chọn <code>-Dheadless</code>, rồi giao cho TestNG.</div>
+        <div class="term">[INFO] --- maven-surefire-plugin:3.2.5:test (default-test) ---
+[INFO]  T E S T S</div>
+      </div></div>
+    </div>
+
+    <div>
+      <div class="phase" style="--c:var(--teal)">TestNG chạy test và ghi kết quả</div>
+
+      <div class="step"><div class="num" style="--c:var(--teal)">6</div><div class="body">
+        <div class="ttl">Đọc file suite</div>
+        <div class="d"><code>testng-all.xml</code> có 6 mục: Chrome E2E, Edge E2E, API GET, POST, PUT, DELETE. Cấu hình <code>parallel="tests"</code>, <code>thread-count="3"</code> nghĩa là chạy <b>3 mục cùng lúc</b>.</div>
+        <div class="term">[INFO] Running TestSuite</div>
+      </div></div>
+
+      <div class="step"><div class="num" style="--c:var(--teal)">7</div><div class="body">
+        <div class="ttl">Chạy song song 3 luồng</div>
+        <div class="d">Luồng nào xong thì nhận mục tiếp theo. Chi tiết test web ở trang 4, test API ở trang 5.</div>
+        <div class="lanes">
+          <div class="ln">TestNG-tests-1</div><div class="bar"><span class="seg" style="background:var(--orange)">Chrome E2E</span><span class="seg" style="background:var(--green)">API</span></div>
+          <div class="ln">TestNG-tests-2</div><div class="bar"><span class="seg" style="background:var(--orange)">Edge E2E</span><span class="seg" style="background:var(--green)">API</span></div>
+          <div class="ln">TestNG-tests-3</div><div class="bar"><span class="seg" style="background:var(--green)">API GET</span><span class="seg" style="background:var(--green)">API</span><span class="seg" style="background:var(--green)">API</span></div>
+        </div>
+        <div class="term"><span class="dim">23:16:08 [TestNG-tests-1]</span> INFO  BaseWebTest – Khởi tạo browser: chrome | Headless: true
+<span class="dim">23:16:09 [TestNG-tests-3]</span> INFO  GetTest     – → GET /posts</div>
+        <div class="d small muted" style="margin-top:.8mm">Các dòng <code>WARNING ... CDP</code> và <code>SLF4J</code> là cảnh báo vô hại, không phải lỗi.</div>
+      </div></div>
+
+      <div class="step"><div class="num" style="--c:var(--teal)">8</div><div class="body">
+        <div class="ttl">Ghi kết quả từng test</div>
+        <div class="d">Các bước, ảnh chụp, request/response được ghi vào <code>target/allure-results/</code>. Tên test, PASS/FAIL và thời gian chạy được ghi vào <code>test-results.db</code>.</div>
+      </div></div>
+
+      <div class="step"><div class="num" style="--c:var(--teal)">9</div><div class="body">
+        <div class="ttl">Tổng kết trên terminal</div>
+        <div class="d"><b>BUILD SUCCESS</b> là tất cả pass. <b>BUILD FAILURE</b> là có test fail: kéo lên tìm <code>&lt;&lt;&lt; FAILURE!</code> (xem trang 7).</div>
+        <div class="term">[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+<span class="ok">[INFO] BUILD SUCCESS</span>
+[INFO] Total time:  18.329 s</div>
+      </div></div>
+
+      <div class="step"><div class="num" style="--c:var(--slate)">10</div><div class="body">
+        <div class="ttl">Xem báo cáo <span class="when">lệnh riêng, gõ sau khi test chạy xong</span></div>
+        <div class="d"><code>mvn allure:serve</code> đọc <code>target/allure-results</code>, dựng báo cáo HTML và tự mở trình duyệt. Xem xong bấm <code>Ctrl+C</code> để tắt.</div>
+      </div></div>
+    </div>
+  </div>
+  <div class="footer"><span>Automation test chạy như thế nào?</span><span>3 / 7</span></div>
+</section>
+
+<!-- ======================= PAGE 3 ======================= -->
+<section class="page">
+  <div class="kicker">Zoom vào test web</div>
+  <h2>Bên trong một test web: Happy Case E2E</h2>
+  <p class="lead">Mỗi test web đi qua 3 giai đoạn: chuẩn bị trình duyệt, chạy kịch bản, dọn dẹp. Cùng một kịch bản chạy hai lần, một lần trên Chrome và một lần trên Edge.</p>
+
+  <div class="life">
+    <div class="box slate">
+      <div class="t">① Chuẩn bị <span class="tag">setUp</span></div>
+      <ul>
+        <li>Lấy tên trình duyệt từ file suite: <code>chrome</code> hoặc <code>edge</code></li>
+        <li>Chạy ẩn nếu có <code>-Dheadless=true</code></li>
+        <li>Lấy driver: Chrome thì Selenium tự tìm; Edge thì tự tải <code>msedgedriver</code> rồi lưu lại dùng cho lần sau</li>
+        <li>Chrome: tắt hộp thoại "Change your password"</li>
+        <li>Mở trình duyệt, phóng to cửa sổ</li>
+      </ul>
+    </div>
+    <div class="arrow"><svg width="22" height="12"><path d="M0 6h17" stroke="#9ca3af" stroke-width="2"/><path d="M15 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="box orange">
+      <div class="t">② Chạy kịch bản <span class="tag">@Test testHappyCaseE2E</span></div>
+      <ul>
+        <li>Làm lần lượt 10 bước như test case manual (xem bên dưới)</li>
+        <li>Mỗi "kết quả mong đợi" là một <code>Assert</code>: sai là dừng test, báo FAIL</li>
+        <li>Chụp màn hình 📷 ở mỗi bước kiểm tra</li>
+        <li>Mỗi bước được ghi vào báo cáo Allure</li>
+      </ul>
+      <div class="retry"><svg width="16" height="14"><path d="M13 7a6 6 0 1 1-2-4.5" fill="none" stroke="#b91c1c" stroke-width="1.8"/><path d="M8 1l4 1.6-1.6 4z" fill="#b91c1c"/></svg><span><b>Fail?</b> Tự chạy lại 1 lần từ bước ①. Lần 2 vẫn fail mới tính là FAIL.</span></div>
+    </div>
+    <div class="arrow"><svg width="22" height="12"><path d="M0 6h17" stroke="#9ca3af" stroke-width="2"/><path d="M15 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="box slate">
+      <div class="t">③ Dọn dẹp <span class="tag">tearDown</span></div>
+      <ul>
+        <li>Nếu fail: chụp màn hình lúc lỗi, đính vào báo cáo</li>
+        <li>Ghi tên test, PASS/FAIL, thời gian vào <code>test-results.db</code></li>
+        <li>Đóng trình duyệt</li>
+      </ul>
+      <div class="small muted" style="margin-top:1.2mm">Bước này <b>luôn chạy</b>, kể cả khi test fail.</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:4.5mm">Kịch bản ②: mỗi màn hình là một file Page</h3>
+  <div class="pages">
+    <div class="pg"><div class="hd">Đăng nhập<span>LoginPage.java</span></div><ol>
+      <li data-n="1">Mở saucedemo.com</li>
+      <li data-n="2">Nhập user, mật khẩu, bấm Login</li>
+    </ol></div>
+    <div class="pg"><div class="hd">Danh sách sản phẩm<span>InventoryPage.java</span></div><ol>
+      <li class="check shot">Thấy trang "Products"</li>
+      <li data-n="4">Bấm Add to cart ở Backpack</li>
+      <li class="check shot">Giỏ hàng hiện số 1</li>
+    </ol></div>
+    <div class="pg"><div class="hd">Giỏ hàng<span>CartPage.java</span></div><ol>
+      <li data-n="6">Mở giỏ hàng</li>
+      <li class="check shot">Có đúng 1 sản phẩm</li>
+      <li data-n="7">Bấm Checkout</li>
+    </ol></div>
+    <div class="pg"><div class="hd">Thanh toán<span>CheckoutPage.java</span></div><ol>
+      <li data-n="7">(tiếp) Điền họ tên, mã bưu chính, bấm Continue</li>
+      <li data-n="8">Bấm Finish</li>
+      <li class="check shot">"Thank you for your order!"</li>
+    </ol></div>
+    <div class="pg"><div class="hd">Đăng xuất<span>BaseWebTest.java</span></div><ol>
+      <li data-n="10">Mở menu, bấm Logout</li>
+      <li class="check shot">Về lại trang đăng nhập</li>
+    </ol></div>
+  </div>
+
+  <h3 style="margin-top:4.5mm">Một thao tác đi qua 4 lớp như thế nào? Ví dụ: bấm "Add to cart"</h3>
+  <div class="layers">
+    <div class="box orange"><div class="t">Kịch bản test</div><div class="s">Nói <b>làm gì</b> và <b>mong đợi gì</b></div><div class="ex">inventoryPage.addBackpackToCart();</div><div class="small muted" style="margin-top:.6mm">E2ETest.java</div></div>
+    <div class="arrow"><svg width="16" height="12"><path d="M0 6h11" stroke="#9ca3af" stroke-width="2"/><path d="M9 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="box orange"><div class="t">Page Object</div><div class="s">Biết nút <b>nằm ở đâu</b> (locator), đợi nút bấm được rồi bấm</div><div class="ex">By.cssSelector("[data-test='add-to-cart-sauce-labs-backpack']")</div></div>
+    <div class="arrow"><svg width="16" height="12"><path d="M0 6h11" stroke="#9ca3af" stroke-width="2"/><path d="M9 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="box slate"><div class="t">Selenium + driver</div><div class="s">Chuyển lệnh "click" cho <code>chromedriver</code> hoặc <code>msedgedriver</code></div></div>
+    <div class="arrow"><svg width="16" height="12"><path d="M0 6h11" stroke="#9ca3af" stroke-width="2"/><path d="M9 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="box slate"><div class="t">Trình duyệt</div><div class="s">Bấm nút thật trên trang. Nút đổi thành "Remove", giỏ hàng hiện số 1</div></div>
+  </div>
+  <div class="note" style="--c:var(--blue);--bg:var(--blue-bg);margin-top:3mm">UI đổi (ví dụ nút đổi tên, đổi chỗ) thì chỉ cần sửa <b>locator trong file Page</b>. File kịch bản test giữ nguyên.</div>
+  <div class="footer"><span>Automation test chạy như thế nào?</span><span>4 / 7</span></div>
+</section>
+
+<!-- ======================= PAGE 4 ======================= -->
+<section class="page">
+  <div class="kicker">Zoom vào test API</div>
+  <h2>Bên trong một test API: <code>POST /posts</code></h2>
+  <p class="lead">Test API không mở trình duyệt. Nó gửi request thẳng tới server rồi kiểm tra response, theo 3 phần <b>given → when → then</b>.</p>
+
+  <div class="seq">
+    <div class="seqd">
+      <div class="seq-row">
+        <div class="box green actor"><div class="t">Code test</div><div class="s"><code>PostTest.java</code></div></div>
+        <div></div>
+        <div class="box slate actor"><div class="t">Server API</div><div class="s"><code>jsonplaceholder.typicode.com</code></div></div>
+      </div>
+
+      <div class="msg">
+        <div class="gw" style="--c:var(--slate)"><span class="k">0</span><div><b>Chuẩn bị:</b> lấy URL gốc từ <code>config.properties</code><div class="json">api.base.url=https://jsonplaceholder.typicode.com</div></div></div>
+        <div></div><div></div>
+      </div>
+
+      <div class="msg">
+        <div class="gw" style="--c:var(--blue)"><span class="k">given</span><div><b>Điều kiện:</b> header JSON, body cần gửi, bật ghi request/response cho Allure<div class="json">{
+  "title": "Post created by Automation",
+  "body": "Test content – RestAssured + TestNG",
+  "userId": 1
+}</div></div></div>
+        <div></div><div></div>
+      </div>
+
+      <div class="msg">
+        <div class="gw" style="--c:var(--violet)"><span class="k">when</span><div><b>Hành động:</b> gửi request</div></div>
+        <div class="wire r" style="--c:var(--violet)"><div class="cap">POST /posts</div><div class="l"></div><div class="h"></div></div>
+        <div class="small muted" style="padding-left:2mm">Server tạo bài viết mới</div>
+      </div>
+
+      <div class="msg">
+        <div></div>
+        <div class="wire l2" style="--c:var(--slate)"><div class="cap">201 Created</div><div class="l"></div><div class="h"></div></div>
+        <div class="json resp" style="margin-left:2mm">{
+  "id": 101,
+  "title": "Post created by Automation",
+  "userId": 1, ...
+}</div>
+      </div>
+
+      <div class="msg">
+        <div class="gw" style="--c:var(--green)"><span class="k">then</span><div><b>Kiểm tra:</b> sai bất kỳ điều nào là FAIL
+          <ul class="checks"><li>Status code = <b>201</b></li><li><code>id</code> có giá trị (server đã tạo mới)</li><li><code>title</code> đúng như đã gửi</li><li><code>userId</code> = 1</li></ul></div></div>
+        <div></div><div></div>
+      </div>
+
+      <div class="msg">
+        <div class="gw" style="--c:var(--slate)"><span class="k">sau</span><div>Request và response được đính vào báo cáo Allure. Nếu pass, ghi kết quả vào <code>test-results.db</code>.</div></div>
+        <div></div><div></div>
+      </div>
+    </div>
+
+    <div>
+      <h3>So với Postman</h3>
+      <table>
+        <tr><th>Code</th><th>Trong Postman</th></tr>
+        <tr><td><code>given()</code></td><td>Tab Headers, Body</td></tr>
+        <tr><td><code>when().post(...)</code></td><td>Chọn method, gõ URL, bấm <b>Send</b></td></tr>
+        <tr><td><code>then()</code></td><td>Tab Tests (viết kiểm tra)</td></tr>
+        <tr><td><code>AllureRestAssured</code></td><td>Lưu lại request/response làm bằng chứng</td></tr>
+      </table>
+
+      <h3 style="margin-top:5mm">5 test API trong bộ demo</h3>
+      <table>
+        <tr><th>Request</th><th>Mong đợi</th></tr>
+        <tr><td><code>GET /posts/1</code></td><td><b>200</b>, <code>id</code> = 1, có userId, title, body</td></tr>
+        <tr><td><code>GET /posts</code></td><td><b>200</b>, danh sách có ít nhất 1 bài</td></tr>
+        <tr><td><code>POST /posts</code></td><td><b>201</b>, có <code>id</code> mới, title và userId đúng</td></tr>
+        <tr><td><code>PUT /posts/1</code></td><td><b>200</b>, <code>id</code> = 1, title đã được cập nhật</td></tr>
+        <tr><td><code>DELETE /posts/1</code></td><td><b>200</b></td></tr>
+      </table>
+      <div class="note" style="--c:var(--blue);--bg:var(--blue-bg);margin-top:4mm">JSONPlaceholder là API giả lập: nó trả kết quả như thật nhưng <b>không lưu</b> dữ liệu. Gọi lại <code>GET</code> sẽ không thấy bài vừa tạo.</div>
+    </div>
+  </div>
+  <div class="footer"><span>Automation test chạy như thế nào?</span><span>5 / 7</span></div>
+</section>
+
+<!-- ======================= PAGE 5 ======================= -->
+<section class="page">
+  <div class="kicker">Tự động trên GitHub</div>
+  <h2>CI: test tự chạy mỗi khi có code mới</h2>
+  <p class="lead">Không cần ai gõ lệnh. Mỗi lần có code mới, GitHub mượn một máy Ubuntu, chạy lại đúng các bước ở trang 3 (chạy ẩn trình duyệt), rồi gửi kết quả. Một lần chạy mất khoảng 1–2 phút. Cấu hình nằm trong <code>.github/workflows/ci.yml</code>.</p>
+
+  <div class="ci">
+    <div class="trig">
+      <div class="small muted" style="font-weight:600">Khi nào chạy?</div>
+      <div class="box blue"><div class="t">git push</div><div class="s">lên nhánh <code>main</code></div></div>
+      <div class="box blue"><div class="t">Pull Request</div><div class="s">vào nhánh <code>main</code></div></div>
+      <div class="box blue"><div class="t">Chạy tay</div><div class="s">tab Actions → <b>Run workflow</b></div></div>
+    </div>
+    <div class="arrow"><svg width="22" height="12"><path d="M0 6h17" stroke="#9ca3af" stroke-width="2"/><path d="M15 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="runner">
+      <div class="cap">GitHub Actions · máy Ubuntu tạm thời, chạy xong là xóa</div>
+      <div class="stages">
+        <div class="box violet stage"><div class="t">Chuẩn bị</div><ol><li>Lấy code mới nhất</li><li>Cài Java 17</li><li>Cài Chrome</li><li>Cài Edge</li></ol></div>
+        <div class="arrow"><svg width="14" height="12"><path d="M0 6h9" stroke="#9ca3af" stroke-width="2"/><path d="M7 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+        <div class="box teal stage"><div class="t">Chạy test</div><ol start="5"><li><code>mvn test</code><br><code style="white-space:nowrap">-Dheadless=true</code></li></ol><div class="s" style="margin-top:1mm">Test fail vẫn <b>chạy tiếp</b> các bước sau, để luôn có báo cáo.</div></div>
+        <div class="arrow"><svg width="14" height="12"><path d="M0 6h9" stroke="#9ca3af" stroke-width="2"/><path d="M7 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+        <div class="box slate stage"><div class="t">Báo cáo</div><ol start="6"><li>Tạo báo cáo Allure</li><li>Lưu báo cáo (giữ 30 ngày)</li><li>Lưu <code>test-results.db</code></li><li>Đếm pass / fail / broken</li></ol></div>
+        <div class="arrow"><svg width="14" height="12"><path d="M0 6h9" stroke="#9ca3af" stroke-width="2"/><path d="M7 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+        <div class="box slate stage"><div class="t">Thông báo</div><ol start="10"><li>Gửi email tóm tắt</li><li>Đưa báo cáo lên GitHub Pages</li></ol></div>
+      </div>
+    </div>
+    <div class="arrow"><svg width="22" height="12"><path d="M0 6h17" stroke="#9ca3af" stroke-width="2"/><path d="M15 1l6 5-6 5z" fill="#9ca3af"/></svg></div>
+    <div class="outs">
+      <div class="small muted" style="font-weight:600">Xem kết quả ở đâu?</div>
+      <div class="box slate"><div class="t">✉️ Email</div><div class="s">Tổng, Passed, Failed, Broken. Gửi cho chủ repo</div></div>
+      <div class="box slate"><div class="t">🌐 GitHub Pages</div><div class="s">Báo cáo của lần chạy mới nhất (link bên dưới)</div></div>
+      <div class="box slate"><div class="t">📦 Artifacts</div><div class="s">tab Actions → chọn lần chạy → tải <code>allure-report-build-&lt;số&gt;</code></div></div>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:7mm"><b>⚠️ Dấu ✅ xanh trên GitHub chưa có nghĩa là mọi test đều pass.</b> Vì bước chạy test được đặt "fail vẫn chạy tiếp", lần chạy gần như luôn hiện ✅. Muốn biết kết quả thật, xem <b>số Failed và Broken</b> trong email hoặc trong báo cáo Allure.</div>
+  <div class="note" style="--c:var(--blue);--bg:var(--blue-bg);margin-top:3mm">Báo cáo online: <b>https://tungntuit.github.io/web-api-project/allure-report/</b> &nbsp;·&nbsp; Lịch sử các lần chạy: tab <b>Actions</b> của repo.</div>
+  <div class="footer"><span>Automation test chạy như thế nào?</span><span>6 / 7</span></div>
+</section>
+
+<!-- ======================= PAGE 6 ======================= -->
+<section class="page">
+  <div class="kicker">Khi có sự cố</div>
+  <h2>Test fail thì xem ở đâu, sửa ở đâu?</h2>
+  <p class="lead">Thấy <b>BUILD FAILURE</b> đừng hoảng. Đi theo 3 bước bên trái để biết là bug thật hay lỗi môi trường. Bảng bên phải chỉ chỗ cần mở khi muốn thay đổi gì đó.</p>
+
+  <div class="two">
+    <div class="flow">
+      <div class="box red"><div class="t">1. Tìm test nào fail</div><div class="s">Kéo terminal lên, tìm dòng có <code>&lt;&lt;&lt; FAILURE!</code>. Ngay bên dưới là tên test và loại lỗi.</div></div>
+      <div class="arrow down"><svg width="12" height="18"><path d="M6 0v13" stroke="#9ca3af" stroke-width="2"/><path d="M1 11l5 6 5-6z" fill="#9ca3af"/></svg></div>
+      <div class="box amber"><div class="t">2. Xem bằng chứng trong Allure</div><div class="s"><code>mvn allure:serve</code> → bấm vào test fail: xem bước nào đỏ, <b>ảnh chụp lúc lỗi</b>, request/response (test API).</div></div>
+      <div class="arrow down"><svg width="12" height="18"><path d="M6 0v13" stroke="#9ca3af" stroke-width="2"/><path d="M1 11l5 6 5-6z" fill="#9ca3af"/></svg></div>
+      <div class="box slate" style="padding-bottom:2mm"><div class="t">3. Đọc loại lỗi để biết nguyên nhân</div>
+        <div class="err">
+          <div class="sym">AssertionError<small>expected [...] but found [...]</small></div><div><b>Kết quả khác mong đợi.</b> Có thể là <b>bug thật</b>: làm lại bằng tay để xác nhận rồi log bug.</div>
+          <div class="sym">NoSuchElementException<br>TimeoutException</div><div>Không tìm thấy phần tử: <b>locator</b> đã cũ do UI đổi, hoặc trang tải chậm. Kiểm tra bằng DevTools (<code>F12</code>).</div>
+          <div class="sym">COMPILATION ERROR</div><div>Code viết sai (thiếu dấu <code>;</code>, sai tên...). Dòng lỗi ghi rõ <code>File.java:[dòng,cột]</code>.</div>
+          <div class="sym">SessionNotCreatedException<br>NoSuchDriverException</div><div>Không mở được trình duyệt. Cập nhật Chrome/Edge, kiểm tra mạng rồi chạy lại.</div>
+          <div class="sym">UnknownHostException<br>Connection refused</div><div>Mất mạng hoặc server đang lỗi. Không phải lỗi test: chạy lại sau.</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3>Muốn thay đổi... thì mở file nào?</h3>
+      <table>
+        <tr><th>Muốn thay đổi</th><th>Mở file</th></tr>
+        <tr><td>URL trang web, URL API, tài khoản demo</td><td><code>src/test/resources/config.properties</code></td></tr>
+        <tr><td>Chạy test nào, bao nhiêu luồng song song</td><td><code>src/test/resources/testng-*.xml</code></td></tr>
+        <tr><td>Locator, thao tác trên một màn hình</td><td><code>src/test/java/com/example/pages/*.java</code></td></tr>
+        <tr><td>Kịch bản test web, kết quả mong đợi</td><td><code>.../com/example/web/E2ETest.java</code></td></tr>
+        <tr><td>Test API: request, kiểm tra response</td><td><code>.../com/example/api/*Test.java</code></td></tr>
+        <tr><td>Cách mở trình duyệt, chụp màn hình, logout</td><td><code>.../com/example/base/BaseWebTest.java</code></td></tr>
+        <tr><td>Số lần tự chạy lại khi fail</td><td><code>.../com/example/base/RetryAnalyzer.java</code></td></tr>
+        <tr><td>Phiên bản thư viện, Java</td><td><code>pom.xml</code></td></tr>
+        <tr><td>Các bước chạy trên GitHub</td><td><code>.github/workflows/ci.yml</code></td></tr>
+      </table>
+
+      <div class="note" style="--c:var(--red);--bg:var(--red-bg);margin-top:4mm"><b>Không commit</b> mật khẩu, token, URL nội bộ hay dữ liệu khách hàng thật. Repo đang public: ai cũng đọc được, kể cả lịch sử commit cũ.</div>
+      <div class="note" style="--c:var(--blue);--bg:var(--blue-bg);margin-top:2.5mm">Hướng dẫn chi tiết (cài đặt, viết test mới, xử lý lỗi): file <b>README.md</b> ở trang chính của repo.</div>
+    </div>
+  </div>
+  <div class="footer"><span>Automation test chạy như thế nào?</span><span>7 / 7</span></div>
+</section>
+
+</body>
+</html>
