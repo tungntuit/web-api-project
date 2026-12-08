@@ -4,6 +4,8 @@ Project kiểm thử tự động cho **giao diện web** (Selenium) và **API**
 
 Tài liệu này viết cho các bạn **tester manual mới làm quen automation**. Không cần biết trước Java: làm lần lượt từ mục 3 đến mục 6 là chạy được test và đọc được báo cáo. Mục 8 trở đi hướng dẫn tự viết test.
 
+> 📄 **Muốn xem tổng quan bằng hình trước?** Mở file [**docs/workflow-automation.pdf**](docs/workflow-automation.pdf) (7 trang). File có sơ đồ cấu trúc project, các bước máy chạy sau khi gõ `mvn clean test`, cách một test web và test API hoạt động bên trong, CI trên GitHub, và cách dò lỗi khi test fail.
+
 ---
 
 ## Mục lục
@@ -248,6 +250,7 @@ Ngoài Allure, kết quả còn được lưu vào file `test-results.db` (SQLit
 web-api-project/
 ├── pom.xml                         ← Cấu hình Maven: thư viện, phiên bản, cách chạy test
 ├── .github/workflows/ci.yml        ← Cấu hình CI trên GitHub Actions
+├── docs/                           ← Tài liệu sơ đồ workflow (file PDF và bản gốc HTML)
 │
 ├── src/main/java/com/example/
 │   ├── config/ConfigReader.java    ← Đọc file config.properties
