@@ -44,6 +44,7 @@ public class BaseWebTest {
 
         WebDriver driver = switch (browser.toLowerCase()) {
             case "edge" -> {
+                System.setProperty("webdriver.edge.driver", EdgeDriverResolver.resolve());
                 EdgeOptions opts = new EdgeOptions();
                 if (headless) opts.addArguments("--headless", "--disable-gpu");
                 opts.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080");
