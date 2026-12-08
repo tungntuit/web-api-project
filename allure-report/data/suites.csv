@@ -1,54 +1,54 @@
 "Status","Start Time","Stop Time","Duration in ms","Parent Suite","Suite","Sub Suite","Test Class","Test Method","Name","Description"
-"passed","Tue Dec 08 15:56:21 UTC 2026","Tue Dec 08 15:56:22 UTC 2026","374","Full Suite – Web + API","API – PUT","com.example.api.PutTest","com.example.api.PutTest","testUpdatePost","testUpdatePost","Send PUT /posts/1 with full JSON body → Verify:
+"passed","Tue Dec 08 16:10:44 UTC 2026","Tue Dec 08 16:10:44 UTC 2026","239","Full Suite – Web + API","API – PUT","com.example.api.PutTest","com.example.api.PutTest","testUpdatePost","testUpdatePost","Send PUT /posts/1 with full JSON body → Verify:
   - Status code = 200
   - id = 1 (unchanged)
   - title in response = updated title sent in request
 "
-"passed","Tue Dec 08 15:56:21 UTC 2026","Tue Dec 08 15:56:21 UTC 2026","235","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetPostById","testGetPostById","Send GET /posts/1 → Verify:
+"passed","Tue Dec 08 16:10:50 UTC 2026","Tue Dec 08 16:10:53 UTC 2026","3065","Full Suite – Web + API","Chrome – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","Goal     : Verify the basic purchase flow works correctly
+Data     : username = standard_user | password = secret_sauce
+
+Step 1  : Open browser, navigate to https://www.saucedemo.com
+Step 2  : Enter valid credentials → click LOGIN
+Step 3  : Verify ""Products"" page is displayed after login
+Step 4  : Add ""Sauce Labs Backpack"" to cart
+Step 5  : Verify cart badge shows ""1""
+Step 6  : Open cart → verify 1 item in cart
+Step 7  : Click Checkout → fill shipping info → Continue
+Step 8  : Click Finish to complete the order
+Step 9  : Verify success message is displayed
+Step 10 : Logout from the system
+Expected: Display ""Thank you for your order!"" → Logout success
+"
+"passed","Tue Dec 08 16:10:44 UTC 2026","Tue Dec 08 16:10:44 UTC 2026","230","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetPostById","testGetPostById","Send GET /posts/1 → Verify:
   - Status code = 200
   - id = 1
   - userId, title, body are not empty
 "
-"passed","Tue Dec 08 15:56:22 UTC 2026","Tue Dec 08 15:56:22 UTC 2026","153","Full Suite – Web + API","API – DELETE","com.example.api.DeleteTest","com.example.api.DeleteTest","testDeletePost","testDeletePost","Send DELETE /posts/1 → Verify:
-  - Status code = 200 (deleted successfully)
-  - Response body is empty or {}
-"
-"passed","Tue Dec 08 15:56:17 UTC 2026","Tue Dec 08 15:56:21 UTC 2026","3653","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetAllPosts","testGetAllPosts","Send GET /posts → Verify:
-  - Status code = 200
-  - List has more than 0 items
-"
-"broken","Tue Dec 08 15:56:38 UTC 2026","Tue Dec 08 15:56:49 UTC 2026","10938","Full Suite – Web + API","Chrome – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","Goal     : Verify the basic purchase flow works correctly
-Data     : username = standard_user | password = secret_sauce
-
-Step 1  : Open browser, navigate to https://www.saucedemo.com
-Step 2  : Enter valid credentials → click LOGIN
-Step 3  : Verify ""Products"" page is displayed after login
-Step 4  : Add ""Sauce Labs Backpack"" to cart
-Step 5  : Verify cart badge shows ""1""
-Step 6  : Open cart → verify 1 item in cart
-Step 7  : Click Checkout → fill shipping info → Continue
-Step 8  : Click Finish to complete the order
-Step 9  : Verify success message is displayed
-Step 10 : Logout from the system
-Expected: Display ""Thank you for your order!"" → Logout success
-"
-"passed","Tue Dec 08 15:56:21 UTC 2026","Tue Dec 08 15:56:23 UTC 2026","2650","Full Suite – Web + API","Edge – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","Goal     : Verify the basic purchase flow works correctly
-Data     : username = standard_user | password = secret_sauce
-
-Step 1  : Open browser, navigate to https://www.saucedemo.com
-Step 2  : Enter valid credentials → click LOGIN
-Step 3  : Verify ""Products"" page is displayed after login
-Step 4  : Add ""Sauce Labs Backpack"" to cart
-Step 5  : Verify cart badge shows ""1""
-Step 6  : Open cart → verify 1 item in cart
-Step 7  : Click Checkout → fill shipping info → Continue
-Step 8  : Click Finish to complete the order
-Step 9  : Verify success message is displayed
-Step 10 : Logout from the system
-Expected: Display ""Thank you for your order!"" → Logout success
-"
-"passed","Tue Dec 08 15:56:21 UTC 2026","Tue Dec 08 15:56:21 UTC 2026","263","Full Suite – Web + API","API – POST","com.example.api.PostTest","com.example.api.PostTest","testCreatePost","testCreatePost","Send POST /posts with JSON body → Verify:
+"passed","Tue Dec 08 16:10:44 UTC 2026","Tue Dec 08 16:10:44 UTC 2026","293","Full Suite – Web + API","API – POST","com.example.api.PostTest","com.example.api.PostTest","testCreatePost","testCreatePost","Send POST /posts with JSON body → Verify:
   - Status code = 201 (Created)
   - Response contains a new id (not null)
   - title in response matches the request
+"
+"passed","Tue Dec 08 16:10:43 UTC 2026","Tue Dec 08 16:10:46 UTC 2026","2861","Full Suite – Web + API","Edge – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","Goal     : Verify the basic purchase flow works correctly
+Data     : username = standard_user | password = secret_sauce
+
+Step 1  : Open browser, navigate to https://www.saucedemo.com
+Step 2  : Enter valid credentials → click LOGIN
+Step 3  : Verify ""Products"" page is displayed after login
+Step 4  : Add ""Sauce Labs Backpack"" to cart
+Step 5  : Verify cart badge shows ""1""
+Step 6  : Open cart → verify 1 item in cart
+Step 7  : Click Checkout → fill shipping info → Continue
+Step 8  : Click Finish to complete the order
+Step 9  : Verify success message is displayed
+Step 10 : Logout from the system
+Expected: Display ""Thank you for your order!"" → Logout success
+"
+"passed","Tue Dec 08 16:10:44 UTC 2026","Tue Dec 08 16:10:45 UTC 2026","122","Full Suite – Web + API","API – DELETE","com.example.api.DeleteTest","com.example.api.DeleteTest","testDeletePost","testDeletePost","Send DELETE /posts/1 → Verify:
+  - Status code = 200 (deleted successfully)
+  - Response body is empty or {}
+"
+"passed","Tue Dec 08 16:10:40 UTC 2026","Tue Dec 08 16:10:44 UTC 2026","4066","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetAllPosts","testGetAllPosts","Send GET /posts → Verify:
+  - Status code = 200
+  - List has more than 0 items
 "
