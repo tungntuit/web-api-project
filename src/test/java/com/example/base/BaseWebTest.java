@@ -24,6 +24,7 @@ import org.testng.annotations.Parameters;
 
 import java.io.ByteArrayInputStream;
 import java.time.Duration;
+import java.util.Map;
 
 public class BaseWebTest {
 
@@ -54,6 +55,12 @@ public class BaseWebTest {
                 ChromeOptions opts = new ChromeOptions();
                 if (headless) opts.addArguments("--headless", "--disable-gpu");
                 opts.addArguments("--no-sandbox", "--disable-dev-shm-usage", "--window-size=1920,1080");
+                // Headed Chrome flags the demo password as breached and its "Change your password" dialog swallows the next click
+                opts.addArguments("--disable-features=PasswordLeakDetection");
+                opts.setExperimentalOption("prefs", Map.of(
+                        "credentials_enable_service", false,
+                        "profile.password_manager_enabled", false,
+                        "profile.password_manager_leak_detection", false));
                 yield new ChromeDriver(opts);
             }
         };
