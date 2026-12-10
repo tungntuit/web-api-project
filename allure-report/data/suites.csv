@@ -1,43 +1,14 @@
 "Status","Start Time","Stop Time","Duration in ms","Parent Suite","Suite","Sub Suite","Test Class","Test Method","Name","Description"
-"passed","Thu Dec 10 06:47:23 UTC 2026","Thu Dec 10 06:47:28 UTC 2026","4908","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetAllPosts","testGetAllPosts","Send GET /posts → Verify:
-  - Status code = 200
-  - List has more than 0 items
-"
-"passed","Thu Dec 10 06:47:29 UTC 2026","Thu Dec 10 06:47:29 UTC 2026","163","Full Suite – Web + API","API – DELETE","com.example.api.DeleteTest","com.example.api.DeleteTest","testDeletePost","testDeletePost","Send DELETE /posts/1 → Verify:
+"passed","Thu Dec 10 10:53:46 UTC 2026","Thu Dec 10 10:53:46 UTC 2026","106","Full Suite – Web + API","API – DELETE","com.example.api.DeleteTest","com.example.api.DeleteTest","testDeletePost","testDeletePost","Send DELETE /posts/1 → Verify:
   - Status code = 200 (deleted successfully)
   - Response body is empty or {}
 "
-"passed","Thu Dec 10 06:47:28 UTC 2026","Thu Dec 10 06:47:29 UTC 2026","278","Full Suite – Web + API","API – PUT","com.example.api.PutTest","com.example.api.PutTest","testUpdatePost","testUpdatePost","Send PUT /posts/1 with full JSON body → Verify:
-  - Status code = 200
-  - id = 1 (unchanged)
-  - title in response = updated title sent in request
-"
-"passed","Thu Dec 10 06:47:25 UTC 2026","Thu Dec 10 06:47:29 UTC 2026","3663","Full Suite – Web + API","Chrome – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","Goal     : Verify the basic purchase flow works correctly
-Data     : username = standard_user | password = secret_sauce
-
-Step 1  : Open browser, navigate to https://www.saucedemo.com
-Step 2  : Enter valid credentials → click LOGIN
-Step 3  : Verify ""Products"" page is displayed after login
-Step 4  : Add ""Sauce Labs Backpack"" to cart
-Step 5  : Verify cart badge shows ""1""
-Step 6  : Open cart → verify 1 item in cart
-Step 7  : Click Checkout → fill shipping info → Continue
-Step 8  : Click Finish to complete the order
-Step 9  : Verify success message is displayed
-Step 10 : Logout from the system
-Expected: Display ""Thank you for your order!"" → Logout success
-"
-"passed","Thu Dec 10 06:47:28 UTC 2026","Thu Dec 10 06:47:28 UTC 2026","276","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetPostById","testGetPostById","Send GET /posts/1 → Verify:
-  - Status code = 200
-  - id = 1
-  - userId, title, body are not empty
-"
-"passed","Thu Dec 10 06:47:28 UTC 2026","Thu Dec 10 06:47:28 UTC 2026","263","Full Suite – Web + API","API – POST","com.example.api.PostTest","com.example.api.PostTest","testCreatePost","testCreatePost","Send POST /posts with JSON body → Verify:
+"passed","Thu Dec 10 10:53:45 UTC 2026","Thu Dec 10 10:53:45 UTC 2026","223","Full Suite – Web + API","API – POST","com.example.api.PostTest","com.example.api.PostTest","testCreatePost","testCreatePost","Send POST /posts with JSON body → Verify:
   - Status code = 201 (Created)
   - Response contains a new id (not null)
   - title in response matches the request
 "
-"passed","Thu Dec 10 06:47:26 UTC 2026","Thu Dec 10 06:47:29 UTC 2026","3444","Full Suite – Web + API","Edge – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","Goal     : Verify the basic purchase flow works correctly
+"passed","Thu Dec 10 10:53:53 UTC 2026","Thu Dec 10 10:53:56 UTC 2026","3242","Full Suite – Web + API","Chrome – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","Goal     : Verify the basic purchase flow works correctly
 Data     : username = standard_user | password = secret_sauce
 
 Step 1  : Open browser, navigate to https://www.saucedemo.com
@@ -51,4 +22,33 @@ Step 8  : Click Finish to complete the order
 Step 9  : Verify success message is displayed
 Step 10 : Logout from the system
 Expected: Display ""Thank you for your order!"" → Logout success
+"
+"passed","Thu Dec 10 10:53:42 UTC 2026","Thu Dec 10 10:53:44 UTC 2026","2175","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetAllPosts","testGetAllPosts","Send GET /posts → Verify:
+  - Status code = 200
+  - List has more than 0 items
+"
+"passed","Thu Dec 10 10:53:46 UTC 2026","Thu Dec 10 10:53:48 UTC 2026","2469","Full Suite – Web + API","Edge – Happy Case E2E","com.example.web.E2ETest","com.example.web.E2ETest","testHappyCaseE2E","testHappyCaseE2E","Goal     : Verify the basic purchase flow works correctly
+Data     : username = standard_user | password = secret_sauce
+
+Step 1  : Open browser, navigate to https://www.saucedemo.com
+Step 2  : Enter valid credentials → click LOGIN
+Step 3  : Verify ""Products"" page is displayed after login
+Step 4  : Add ""Sauce Labs Backpack"" to cart
+Step 5  : Verify cart badge shows ""1""
+Step 6  : Open cart → verify 1 item in cart
+Step 7  : Click Checkout → fill shipping info → Continue
+Step 8  : Click Finish to complete the order
+Step 9  : Verify success message is displayed
+Step 10 : Logout from the system
+Expected: Display ""Thank you for your order!"" → Logout success
+"
+"passed","Thu Dec 10 10:53:45 UTC 2026","Thu Dec 10 10:53:46 UTC 2026","447","Full Suite – Web + API","API – PUT","com.example.api.PutTest","com.example.api.PutTest","testUpdatePost","testUpdatePost","Send PUT /posts/1 with full JSON body → Verify:
+  - Status code = 200
+  - id = 1 (unchanged)
+  - title in response = updated title sent in request
+"
+"passed","Thu Dec 10 10:53:45 UTC 2026","Thu Dec 10 10:53:45 UTC 2026","135","Full Suite – Web + API","API – GET","com.example.api.GetTest","com.example.api.GetTest","testGetPostById","testGetPostById","Send GET /posts/1 → Verify:
+  - Status code = 200
+  - id = 1
+  - userId, title, body are not empty
 "
